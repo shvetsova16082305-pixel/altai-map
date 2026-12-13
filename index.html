@@ -111,6 +111,16 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background
 .bottom-bar .bb-item.active{background:#f0ece3}
 .bottom-bar .bb-item .bb-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:800;flex-shrink:0}
 .bottom-bar .bb-item .bb-name{font-size:13px;font-weight:700;color:var(--ink)}
+.bottom-bar .bb-group{display:flex;align-items:center;gap:6px;padding:10px 16px;border-right:1px solid var(--line);cursor:pointer;white-space:nowrap;flex-shrink:0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--ink);background:#f5f1e8;user-select:none}
+.bottom-bar .bb-group:hover{background:#ece6d8}
+.bottom-bar .bb-group .bb-arr{display:inline-block;transition:transform .2s;font-size:11px}
+.bottom-bar .bb-group.open .bb-arr{transform:rotate(90deg)}
+.bottom-bar .bb-group .bb-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:#fff;font-size:11px}
+.bottom-bar .bb-group.sher{background:#f3ecf8;color:#5a1f7a}
+.bottom-bar .bb-group.sher .bb-cnt{background:#7e3fa0}
+.bottom-bar .bb-group.land .bb-cnt{background:#e8453c}
+.bottom-bar .bb-item.sher .bb-num{background:#7e3fa0}
+.bottom-bar .bb-item.hidden{display:none}
 .bottom-bar .bb-hint{display:flex;align-items:center;padding:10px 18px;font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0}
 
 /* Photo markers on map */
@@ -236,6 +246,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
         <div class="checks" data-togglegroup="regions">
           <label><input type="checkbox" id="chk_rep" checked> Республика Алтай</label>
           <label><input type="checkbox" id="chk_kra" checked> Алтайский край</label>
+          <label><a href="#" onclick="event.preventDefault();showSher()" style="color:#7e3fa0;font-weight:700;text-decoration:none;margin-left:22px">Шерегеш (Кузбасс) → перейти</a></label>
         </div>
       </details>
       <details class="lp-section">
@@ -247,13 +258,6 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
         <summary>КРТ</summary>
         <div class="checks">
           <label><input type="checkbox" id="chk_krt" checked> КРТ Майминский район</label>
-        </div>
-      </details>
-      <details class="lp-section" open>
-        <summary>Зоны</summary>
-        <div class="checks">
-          <label><input type="checkbox" id="chk_sher" checked> Шерегеш (Кузбасс)</label>
-          <a href="#" id="flySher" style="font-size:12px;color:#7e3fa0;font-weight:600;margin-left:22px">→ показать Шерегеш</a>
         </div>
       </details>
       <details class="lp-section">
@@ -611,10 +615,19 @@ document.getElementById('chk_krt').onchange=function(){if(this.checked)map.addLa
 const sherCoords=[[52.985,87.875],[52.985,87.960],[52.962,88.020],[52.930,88.045],[52.900,88.030],[52.892,87.985],[52.905,87.925],[52.935,87.880],[52.965,87.865]];
 const sherLayer=L.layerGroup([
   L.polygon(sherCoords,{color:'#7e3fa0',weight:3,fillColor:'#b07cd0',fillOpacity:0.18,dashArray:'8 6'}).bindTooltip('Шерегеш — горнолыжный курорт<br>Кемеровская обл., Таштагольский р-н',{sticky:true}),
-  L.marker([52.992,87.955],{zIndexOffset:9000,icon:L.divIcon({className:'leaflet-zoom-hide',html:'<div style="font-size:18px;font-weight:700;color:#5a1f7a;text-shadow:1px 1px 3px rgba(255,255,255,.95),-1px -1px 3px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.9);white-space:nowrap;cursor:pointer">Шерегеш</div>',iconSize:[0,0],iconAnchor:[45,12]})}).on('click',()=>map.flyToBounds(L.latLngBounds(sherCoords),{duration:2,padding:[40,40]}))
+  L.marker([52.992,87.955],{zIndexOffset:9000,icon:L.divIcon({className:'leaflet-zoom-hide',html:'<div style="font-size:18px;font-weight:700;color:#5a1f7a;text-shadow:1px 1px 3px rgba(255,255,255,.95),-1px -1px 3px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.9);white-space:nowrap;cursor:pointer">Шерегеш</div>',iconSize:[0,0],iconAnchor:[45,12]})}).on('click',()=>showSher())
 ]).addTo(map);
-document.getElementById('chk_sher').onchange=function(){if(this.checked)map.addLayer(sherLayer);else map.removeLayer(sherLayer)};
-document.getElementById('flySher').onclick=function(e){e.preventDefault();map.flyToBounds(L.latLngBounds(sherCoords),{duration:2,padding:[40,40]})};
+const sherPoly=sherLayer.getLayers()[0];
+function showSher(){
+  if(!map.hasLayer(sherLayer))map.addLayer(sherLayer);
+  const cb=document.getElementById('chk_sher');if(cb)cb.checked=true;
+  map.flyToBounds(L.latLngBounds(sherCoords),{duration:2,padding:[40,40]});
+  // подсветка зоны после перелёта
+  setTimeout(()=>{
+    sherPoly.setStyle({weight:6,fillOpacity:0.45,dashArray:null});
+    setTimeout(()=>sherPoly.setStyle({weight:3,fillOpacity:0.18,dashArray:'8 6'}),2200);
+  },2000);
+}
 
 // === ANCHOR OBJECTS (Аэропорты + Казино) ===
 const anchorAirportLayer=L.layerGroup();
@@ -1241,6 +1254,17 @@ districts.filter(d=>d.reg==='АК').forEach(d=>{
   lbl.appendChild(document.createTextNode(' '+d.n));
   dList.appendChild(lbl);
 });
+let krHead=document.createElement('div');krHead.style.cssText='font-size:10px;font-weight:800;color:#7e3fa0;margin:8px 0 2px;text-transform:uppercase';krHead.textContent='Кемеровская обл.';
+dList.appendChild(krHead);
+(function(){
+  const lbl=document.createElement('label');
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.id='chk_sher';
+  cb.onchange=function(){if(this.checked)map.addLayer(sherLayer);else map.removeLayer(sherLayer)};
+  const nm=document.createElement('span');nm.textContent=' Шерегеш → перейти';nm.style.cssText='cursor:pointer;color:#7e3fa0;font-weight:700';
+  nm.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showSher()});
+  lbl.appendChild(cb);lbl.appendChild(nm);
+  dList.appendChild(lbl);
+})();
 // === MARKERS ===
 function pinColor(p){
   if(p.t==='project')return p.r==='Алтайский край'?'#7aa34a':(/Кемеров/.test(p.r)?'#7e3fa0':'#2d8cb2');
@@ -1619,37 +1643,54 @@ document.querySelectorAll('.lp-toggle').forEach(btn=>{
   });
 });
 
-// === BOTTOM BAR ===
+// === BOTTOM BAR (группы: Алтай / Шерегеш / Земли) ===
 const bottomBar=document.getElementById('bottomBar');
-const numberedPoints=points.filter(p=>p.num);
-numberedPoints.sort((a,b)=>a.num-b.num);
-numberedPoints.forEach(p=>{
+const isSher=p=>/Кемеров/.test(p.r||'');
+function bbGroup(title,items,cls,open,onOpen){
+  const head=document.createElement('div');
+  head.className='bb-group'+(cls?' '+cls:'')+(open?' open':'');
+  head.innerHTML=`<span class="bb-arr">▶</span>${title}<span class="bb-cnt">${items.length}</span>`;
+  bottomBar.appendChild(head);
+  items.forEach(el=>{if(!open)el.classList.add('hidden');bottomBar.appendChild(el)});
+  head.onclick=()=>{
+    const willOpen=!head.classList.contains('open');
+    head.classList.toggle('open',willOpen);
+    items.forEach(el=>el.classList.toggle('hidden',!willOpen));
+    if(willOpen&&onOpen)onOpen();
+    if(willOpen)head.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});
+  };
+  return head;
+}
+function bbProject(p){
   const item=document.createElement('div');
-  item.className='bb-item';
+  item.className='bb-item'+(isSher(p)?' sher':'');
   item.dataset.name=p.n;
   item.innerHTML=`<span class="bb-num">${String(p.num).padStart(2,'0')}</span><span class="bb-name">${p.n}</span>`;
-  item.onclick=()=>{
-    openPopup(p);
-    map.flyTo([p.lat,p.lon],13,{duration:2.5});
-  };
-  bottomBar.appendChild(item);
-});
-
-// Land cards in bottom bar
-const landSep=document.createElement('div');
-landSep.className='bb-hint';
-landSep.textContent='Земли в продаже:';
-bottomBar.appendChild(landSep);
-lands.forEach(land=>{
+  item.onclick=()=>{openPopup(p);map.flyTo([p.lat,p.lon],13,{duration:2.5})};
+  return item;
+}
+const numberedPoints=points.filter(p=>p.num).sort((a,b)=>a.num-b.num);
+bbGroup('Объекты Алтая',numberedPoints.filter(p=>!isSher(p)).map(bbProject),'',true);
+bbGroup('Объекты Шерегеша',numberedPoints.filter(isSher).map(bbProject),'sher',false,()=>showSher());
+bbGroup('Земли в продаже',lands.map(land=>{
   const item=document.createElement('div');
   item.className='bb-item';
   item.innerHTML=`<span class="bb-num" style="background:#e8453c">🏔</span><span class="bb-name">${land.n}</span>`;
-  item.onclick=()=>{
-    openLandPopup(land);
-    map.flyTo(land.center,14,{duration:2.5});
-  };
-  bottomBar.appendChild(item);
-});
+  item.onclick=()=>{openLandPopup(land);map.flyTo(land.center,14,{duration:2.5})};
+  return item;
+}),'land',false);
+
+// При открытии карточки — раскрыть группу, в которой объект
+const _openPopupOrig=openPopup;
+openPopup=function(p){
+  _openPopupOrig(p);
+  const el=[...document.querySelectorAll('.bb-item')].find(e=>e.dataset.name===p.n);
+  if(el&&el.classList.contains('hidden')){
+    let h=el.previousElementSibling;while(h&&!h.classList.contains('bb-group'))h=h.previousElementSibling;
+    if(h){h.classList.add('open');let n=h.nextElementSibling;while(n&&!n.classList.contains('bb-group')){n.classList.remove('hidden');n=n.nextElementSibling}}
+  }
+  if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+};
 
 // Bottom bar arrows
 document.getElementById('bbLeft').onclick=()=>{bottomBar.scrollBy({left:-300,behavior:'smooth'})};
