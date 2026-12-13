@@ -53,6 +53,9 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background
 .lp-toggle:hover{background:#dce6e9;color:var(--ink)}
 .checks{display:flex;flex-direction:column;gap:5px;font-size:13px}
 .checks label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.rg-go{font-weight:700;cursor:pointer;border-bottom:1px dashed transparent}
+.rg-go:hover{border-bottom-color:currentColor}
+.rg-go b{font-weight:700;opacity:.55;margin-left:2px}
 .checks input{width:15px;height:15px;accent-color:var(--ink)}
 .sub{font-size:11px;color:var(--muted);line-height:1.4}
 
@@ -276,9 +279,10 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
         <summary>Районы</summary>
         <button class="lp-toggle" data-group="regions">Убрать все</button>
         <div class="checks" data-togglegroup="regions">
-          <label><input type="checkbox" id="chk_rep" checked> Республика Алтай</label>
-          <label><input type="checkbox" id="chk_kra" checked> Алтайский край</label>
-          <label><a href="#" onclick="event.preventDefault();showSher()" style="color:#7e3fa0;font-weight:700;text-decoration:none;margin-left:22px">Шерегеш (Кузбасс) → перейти</a></label>
+          <label><input type="checkbox" id="chk_rep" checked><span class="rg-go" data-go="rep" title="Перейти к региону">Республика Алтай <b>→</b></span></label>
+          <label><input type="checkbox" id="chk_kra" checked><span class="rg-go" data-go="kra" title="Перейти к региону">Алтайский край <b>→</b></span></label>
+          <label><input type="checkbox" id="chk_sher_r" checked><span class="rg-go" data-go="sher" title="Перейти к региону" style="color:#7e3fa0">Шерегеш (Кузбасс) <b>→</b></span></label>
+          <div class="sub" style="margin-top:2px">Галочка — показать или скрыть, название — перейти</div>
         </div>
       </details>
       <details class="lp-section">
@@ -667,9 +671,12 @@ const sherLayer=L.layerGroup([
   L.marker([52.62,88.15],{interactive:false,icon:L.divIcon({className:'leaflet-zoom-hide',html:'<div style="font-size:12px;font-weight:600;color:#7e3fa0;text-shadow:1px 1px 2px #fff,-1px -1px 2px #fff;white-space:nowrap">Таштагольский округ</div>',iconSize:[0,0],iconAnchor:[60,8]})})
 ]).addTo(map);
 const sherPoly=sherLayer.getLayers()[0];
+function setSher(on){
+  if(on){if(!map.hasLayer(sherLayer))map.addLayer(sherLayer)}else if(map.hasLayer(sherLayer))map.removeLayer(sherLayer);
+  ['chk_sher','chk_sher_r'].forEach(id=>{const cb=document.getElementById(id);if(cb)cb.checked=on});
+}
 function showSher(){
-  if(!map.hasLayer(sherLayer))map.addLayer(sherLayer);
-  const cb=document.getElementById('chk_sher');if(cb)cb.checked=true;
+  setSher(true);
   map.flyToBounds(L.latLngBounds(sherCoords),{duration:2,padding:[40,40]});
   // подсветка зоны после перелёта
   setTimeout(()=>{
@@ -1308,7 +1315,7 @@ dList.appendChild(krHead);
 (function(){
   const lbl=document.createElement('label');
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.id='chk_sher';
-  cb.onchange=function(){if(this.checked)map.addLayer(sherLayer);else map.removeLayer(sherLayer)};
+  cb.onchange=function(){setSher(this.checked)};
   const nm=document.createElement('span');nm.textContent=' Шерегеш → перейти';nm.style.cssText='cursor:pointer;color:#7e3fa0;font-weight:700';
   nm.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showSher()});
   lbl.appendChild(cb);lbl.appendChild(nm);
@@ -1564,6 +1571,15 @@ document.getElementById('chk_rep').onchange=function(){
   toggleRegionDistricts('РА',this.checked);
 };
 distLayer.addTo(map);
+document.getElementById('chk_sher_r').onchange=function(){setSher(this.checked)};
+// Название региона в «Слоях» — перейти к нему (и включить, если был скрыт)
+function goRegion(key){
+  if(key==='sher')return showSher();
+  const cb=document.getElementById(key==='kra'?'chk_kra':'chk_rep');
+  if(!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}
+  map.flyToBounds(L.latLngBounds(key==='kra'?kraCoords:repCoords),{duration:1.6,padding:[30,30]});
+}
+document.querySelectorAll('.rg-go').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goRegion(el.dataset.go)}));
 
 // === INDIVIDUAL OBJECT CHECKBOXES ===
 const objList=document.getElementById('objList');
