@@ -105,6 +105,25 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background
 .sp-live .lk a.tg{background:#e5f1f8;color:#1d6a96}
 .sp-live .lk a.main{background:var(--accent);color:#fff}
 .sp-live .note{font-size:11px;color:var(--muted)}
+.news{margin:0 0 12px}
+.news .ni{padding:8px 10px;border-radius:9px;background:#faf8f3;border:1px solid #eee7da;margin-bottom:6px;font-size:12px;line-height:1.4}
+.news .ni.hot{background:#fff4e8;border-color:#f3c999}
+.news .nh{display:flex;gap:8px;align-items:center;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.news .nh b{color:#c0661b}
+.news .nh a{margin-left:auto;color:#1d6a96;font-weight:700;text-decoration:none}
+.news .nt{white-space:pre-line;word-break:break-word}
+.news .nt.cut{max-height:5.6em;overflow:hidden;position:relative}
+.news .more{font-size:11px;color:#1d6a96;cursor:pointer;font-weight:700}
+.news .nf{font-weight:700}
+.bb-new{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#e8453c;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.3px}
+#newsBtn .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e8453c;color:#fff;font-size:11px}
+#newsPanel{position:fixed;top:64px;right:16px;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 150px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);z-index:1200;display:none;padding:14px 16px}
+#newsPanel.open{display:block}
+#newsPanel h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center}
+#newsPanel h3 button{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
+#newsPanel .sub{font-size:11px;color:var(--muted);margin-bottom:10px}
+#newsPanel .ni{cursor:pointer}
+#newsPanel .obj{font-weight:800;color:var(--ink)}
 .slide-panel .sp-btns a,.slide-panel .sp-btns button{border:0;border-radius:10px;padding:10px 16px;font-size:12px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .sp-btn-primary{background:var(--ink);color:#fff}
 .sp-btn-secondary{background:#e9f0f1;color:var(--ink)}
@@ -237,6 +256,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
     </div>
     <div class="header-center">Карта проектов<b style="margin-left:8px">Алтай</b></div>
     <div class="header-right">
+      <button class="header-btn" id="newsBtn" onclick="toggleNews()">🔥 Что нового<span class="cnt" id="newsCnt" style="display:none"></span></button>
       <button class="header-btn" onclick="openAddPoint()" style="background:var(--accent);color:#fff;border-color:var(--accent)">＋ Добавить точку</button>
       <a class="header-btn" href="https://t.me/oazisestate" target="_blank" rel="noopener">Телеграм-канал<br><b>t.me/oazisestate</b></a>
     </div>
@@ -368,6 +388,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
         <div class="sp-price" id="spPrice"></div>
         <div class="sp-badges" id="spBadges"></div>
         <div class="sp-specs" id="spSpecs"></div>
+        <div class="sp-live" id="spNews" style="display:none;margin-top:4px;border-top:0;padding-top:0"></div>
         <div class="sp-criteria" id="spCriteria" style="display:none">
           <details>
             <summary>Кадастровые данные</summary>
@@ -1575,6 +1596,66 @@ document.getElementById('toggleAll').onclick=function(){
 };
 
 // === SLIDE PANEL ===
+// === Свежие новости по объектам: лента «Новое из чатов», её наполняет бот @OazisSyncBot ===
+const FB_FEED='https://altai-map-default-rtdb.firebaseio.com/points/_metod/feed/';
+const HOT=/акци|скидк|выгод|рассрочк|повышени|подорож|новогодн|спецпредлож|спеццен|старт продаж|комисси|(^|[^а-яё])кв([^а-яё]|$)|ипотек|цен[аыу] |прайс|шахматк/i;
+const DAY=864e5;
+const feedCache={};
+function cleanTxt(t){
+  return String(t||'')
+    .replace(/Отправлено из PDF Reader[\s\S]*$/i,'')
+    .replace(/(\+7|8)[\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}/g,'[тел. в чате]')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[почта в чате]')
+    .trim();
+}
+function newsList(raw){
+  return Object.values(raw||{}).filter(i=>{if(!i||i.hidden||!i.t)return false;const t=cleanTxt(i.text);
+      if(i.file)return true; if(t.length<25)return false; if(t.length<140&&/\?\s*$/.test(t))return false; return true})
+    .sort((a,b)=>b.t-a.t);
+}
+async function getFeed(sid){
+  if(feedCache[sid])return feedCache[sid];
+  try{feedCache[sid]=newsList(await (await fetch(FB_FEED+sid+'.json')).json())}catch(e){feedCache[sid]=[]}
+  return feedCache[sid];
+}
+function ago(t){const d=Math.floor((Date.now()-t)/DAY);
+  return d<=0?'сегодня':d===1?'вчера':d<7?d+' дн. назад':new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
+function linkTxt(t){return escH(t).replace(/(https?:\/\/[^\s<]+[^\s<.,)])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function newsItem(i,objName){
+  const txt=cleanTxt(i.text), hot=HOT.test(txt+' '+(i.file||''))&&Date.now()-i.t<14*DAY;
+  const long=txt.length>260;
+  return `<div class="ni${hot?' hot':''}" ${objName?`data-obj="${escH(objName)}"`:''}>
+    <div class="nh">${hot?'<b>🔥</b>':''}${objName?`<span class="obj">${escH(objName)}</span>`:''}<span>${ago(i.t)}</span>${i.link?`<a href="${escH(i.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">в Telegram ↗</a>`:''}</div>
+    ${i.file?`<div class="nf">📎 ${escH(i.file)}</div>`:''}
+    ${txt?`<div class="nt${long?' cut':''}">${linkTxt(txt)}</div>${long?'<span class="more" onclick="event.stopPropagation();this.previousElementSibling.classList.remove(\'cut\');this.remove()">Читать полностью</span>':''}`:''}
+  </div>`;
+}
+// значок «новое» в нижнем списке и счётчик «Что нового» — по времени последнего сообщения
+const NEW_DAYS=3;
+fetch('https://altai-map-default-rtdb.firebaseio.com/points/_metod/last.json').then(r=>r.json()).then(last=>{
+  let n=0;
+  points.forEach(p=>{
+    const t=p.sid&&last&&last[p.sid]; if(!t||Date.now()-t>NEW_DAYS*DAY)return; n++;
+    const el=[...document.querySelectorAll('.bb-item')].find(e=>e.dataset.name===p.n);
+    if(el&&!el.querySelector('.bb-new')){const b=document.createElement('span');b.className='bb-new';b.textContent=ago(t)==='сегодня'?'сегодня':'новое';b.title='Свежее сообщение: '+ago(t);el.appendChild(b)}
+  });
+  const c=document.getElementById('newsCnt'); if(n){c.textContent=n;c.style.display='inline-block'}
+}).catch(()=>{});
+async function toggleNews(){
+  let pn=document.getElementById('newsPanel');
+  if(!pn){pn=document.createElement('div');pn.id='newsPanel';document.body.appendChild(pn)}
+  if(pn.classList.toggle('open')===false)return;
+  pn.innerHTML='<h3>🔥 Что нового за неделю<button onclick="toggleNews()">&times;</button></h3><div class="sub">Загружаю…</div>';
+  const withSid=points.filter(p=>p.sid);
+  const all=[];
+  await Promise.all(withSid.map(async p=>{(await getFeed(p.sid)).filter(i=>Date.now()-i.t<7*DAY).forEach(i=>all.push([p,i]))}));
+  all.sort((a,b)=>b[1].t-a[1].t);
+  pn.innerHTML='<h3>🔥 Что нового за неделю<button onclick="toggleNews()">&times;</button></h3>'+
+    `<div class="sub">${all.length} сообщений из чатов застройщиков и «Алтай обьекты». 🔥 — акции, цены, условия. Нажмите на новость, чтобы открыть объект.<br><label style="cursor:pointer;color:var(--ink);font-weight:700"><input type="checkbox" onchange="document.querySelectorAll('#newsPanel .ni:not(.hot)').forEach(e=>e.style.display=this.checked?'none':'')"> только 🔥 акции и цены</label></div>`+
+    '<div class="news">'+(all.length?all.slice(0,60).map(([p,i])=>newsItem(i,p.n)).join(''):'<div class="note">За неделю новостей нет.</div>')+'</div>';
+  pn.querySelectorAll('.ni[data-obj]').forEach(el=>el.onclick=()=>{const p=points.find(x=>x.n===el.dataset.obj);if(p){openPopup(p);map.flyTo([p.lat,p.lon],13,{duration:1.5})}});
+}
+
 // === Данные с сайта объектов (altai-objects): цена, комиссия, сроки, ссылки — всегда свежие ===
 const FB_OBJ='https://altai-map-default-rtdb.firebaseio.com/points/_metod/objects/';
 const OBJ_SITE='https://altai-objects.surge.sh/#o-';
@@ -1582,14 +1663,24 @@ const liveCache={};
 function escH(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function arrV(v){return Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):(v?[v]:[]))}
 async function loadLive(p){
-  const box=document.getElementById('spLive');
-  box.style.display='none';box.innerHTML='';
+  const box=document.getElementById('spLive'), nb=document.getElementById('spNews');
+  box.style.display='none';box.innerHTML='';nb.style.display='none';nb.innerHTML='';
   if(!p.sid)return;
   box.dataset.sid=p.sid;
   let o=liveCache[p.sid];
   if(!o){try{o=await (await fetch(FB_OBJ+p.sid+'.json')).json();liveCache[p.sid]=o}catch(e){o=null}}
   if(box.dataset.sid!==p.sid)return;           // успели открыть другой объект
-  let h='<h4>С сайта объектов</h4>';
+  const feed=await getFeed(p.sid);
+  if(box.dataset.sid!==p.sid)return;
+  let h='';
+  const fresh=feed.filter(i=>Date.now()-i.t<30*DAY);
+  const show=(fresh.length?fresh:feed).slice(0,5);
+  if(show.length){
+    h+=`<h4>Последнее по объекту${fresh.length?'':' (давно не было новостей)'}</h4><div class="news">${show.map(i=>newsItem(i)).join('')}</div>`;
+    if(feed.length>5)h+=`<div class="note" style="margin:-6px 0 4px">Ещё ${feed.length-5} — <a href="${OBJ_SITE+p.sid}" target="_blank" rel="noopener">в полной карточке</a>, раздел «Новое из чатов».</div>`;
+    nb.innerHTML=h;nb.style.display='block';
+  }
+  h='<h4>С сайта объектов</h4>';
   if(o){
     const st=arrV(o.status);const ml=o.minlot&&o.minlot.price?Number(o.minlot.price).toLocaleString('ru-RU')+' ₽'+(o.minlot.desc?' ('+o.minlot.desc+')':''):'';
     const rows=[['Статус',st[1]||''],['Мин. лот',ml||o.price||''],['Цена за м²',o.ppm||''],['Комиссия',o.kv||''],['Сдача',o.done||''],['Формат',o.fmt||''],['Застройщик',o.dev||''],['Адрес',o.place||'']]
