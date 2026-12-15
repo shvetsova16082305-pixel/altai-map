@@ -49,3 +49,5 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 .leaflet-top.leaflet-right{top:12px;right:12px}
 .layers-toggle{position:relative;z-index:2}
 .layers-panel{top:52px!important}
+.header-center select{font:600 22px "Segoe UI",system-ui;color:#fff;background:transparent;border:1px dashed rgba(255,255,255,.4);border-radius:8px;padding:3px 6px;cursor:pointer}
+.header-center select option{color:#1d2b24}

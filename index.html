@@ -286,7 +286,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
         <div class="logo-sub">Агентство недвижимости</div>
       </div>
     </div>
-    <div class="header-center"><b>Алтай</b>&nbsp;/ Карта проектов</div>
+    <div class="header-center"><select id="regsw" aria-label="Регион" onchange="if(this.value)location.href=this.value"><option value="" selected>Алтай и Шерегеш</option><option value="https://sochi-map.surge.sh/">Сочи и Туапсе</option></select>&nbsp;/ Карта проектов</div>
     <div class="header-right">
       <button class="header-btn" id="newsBtn" onclick="toggleNews()">🔥 Акции<span class="cnt" id="newsCnt" style="display:none"></span></button>
       <button class="header-btn" onclick="openAddPoint()" style="background:var(--accent);color:#fff;border-color:var(--accent)">＋ Добавить точку</button>
