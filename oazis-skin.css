@@ -1,0 +1,51 @@
+/* Oazis Estate — оформление карты (зелёный «горный» стиль), 15.12.2026 */
+:root{--g900:#16352a;--g800:#1f4a37;--g700:#2a5c44;--g100:#e7efe6;--sand:#c9a46e;--cream:#f8f5ee;--ink:#1d2b24;--muted:#66756c;--line:#e2ddd0;--accent:#2a5c44}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+/* шапка */
+.header{background:linear-gradient(100deg,rgba(18,45,34,.97),rgba(31,74,55,.92)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='90'%3E%3Cpath d='M0 90 L80 30 L140 70 L220 10 L300 60 L360 25 L450 75 L520 20 L600 60 L600 90Z' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E") repeat-x bottom/600px 90px!important;border-bottom:0!important;color:#fff;min-height:68px!important;padding:10px 28px!important;box-shadow:0 2px 16px rgba(0,0,0,.25)}
+.header .logo,.header .logo-sub,.header-center,.header-center b{color:#fff!important}
+.header .logo{font-size:20px!important;letter-spacing:.22em!important;text-transform:uppercase}
+.header .logo-sub{color:rgba(255,255,255,.75)!important;letter-spacing:.2em!important}
+.header-left{position:relative;padding-left:58px}
+.header-left::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:48px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 30'%3E%3Cpath d='M2 28 L17 6 L26 18 L32 10 L46 28' fill='none' stroke='%23d9c49a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M10 28 L17 18 L22 24' fill='none' stroke='%23d9c49a' stroke-width='2'/%3E%3C/svg%3E") no-repeat center/contain}
+.header-center{font-size:22px!important;color:rgba(255,255,255,.85)!important;border-left:1px solid rgba(255,255,255,.3);padding-left:24px}
+.header-center b{font-size:22px!important;font-weight:600!important}
+.header-btn{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;border-radius:10px!important;backdrop-filter:blur(4px)}
+.header-btn:hover{background:rgba(255,255,255,.2)!important}
+.header-btn b{color:#fff}
+/* подложка чуть теплее */
+.leaflet-tile-pane{filter:saturate(1.08) sepia(.08)}
+/* панель слоёв: всегда открыта слева */
+.layers-wrap{top:16px!important;left:16px!important}
+.layers-toggle{background:var(--cream)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:12px 18px!important;font-size:16px!important;font-weight:700!important;color:var(--ink)!important;box-shadow:0 8px 28px rgba(0,0,0,.16)!important}
+.layers-panel{background:var(--cream)!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:0 12px 40px rgba(0,0,0,.18)!important;width:300px!important;padding:18px!important}
+.checks input,.layers-panel input[type=checkbox]{accent-color:var(--g700)!important;width:18px!important;height:18px!important}
+.checks{font-size:14px!important;gap:8px!important}
+.lp-section summary{color:var(--ink)!important;font-size:12px!important}
+.lp-toggle{background:var(--g100)!important;border-color:#cfdccd!important;color:var(--g800)!important}
+.leaflet-control-zoom{border:0!important;box-shadow:0 6px 20px rgba(0,0,0,.16)!important;border-radius:14px!important;overflow:hidden}
+.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important;color:var(--g800)!important;background:var(--cream)!important}
+/* метки проектов: зелёная «капля» */
+.num-marker{width:38px!important;height:38px!important;border-radius:50% 50% 50% 0!important;transform:rotate(-45deg);background:var(--g800)!important;border:3px solid #fff!important;box-shadow:0 4px 12px rgba(0,0,0,.35)!important}
+.num-marker>span{transform:rotate(45deg);display:block;font-size:13px;font-weight:800;color:#fff}
+.num-marker:hover{transform:rotate(-45deg) scale(1.12)!important}
+.num-marker.exp{background:var(--sand)!important}
+.photo-marker{border-radius:14px!important;border:3px solid #fff}
+.photo-marker .pm-num{background:var(--g800)!important}
+.lbl-project{background:rgba(248,245,238,.95)!important;border:1px solid var(--line)!important;border-radius:8px!important;color:var(--ink)!important;font-weight:700!important}
+/* карточка объекта справа */
+.slide-panel{top:16px!important;right:16px!important;height:calc(100% - 32px)!important;width:420px!important;border-radius:20px!important;border-left:0!important;background:var(--cream)!important;box-shadow:0 16px 48px rgba(0,0,0,.25)!important;transform:translateX(calc(100% + 24px))}
+.slide-panel.open{transform:translateX(0)!important}
+.slide-panel .sp-photo{margin:12px 12px 0;width:auto!important;height:230px!important;border-radius:14px}
+.slide-panel .sp-name{font-size:24px!important}
+.slide-panel .sp-num{background:var(--g800)!important}
+.slide-panel .sp-close{background:rgba(255,255,255,.9)!important;color:var(--ink)!important;border:0!important;top:22px!important;right:22px!important}
+.slide-panel a.btn,.slide-panel .sp-btns a,.slide-panel .sp-btns button{border-radius:10px}
+.slide-panel .sp-btns a:first-child{background:var(--g800);color:#fff;border-color:var(--g800)}
+/* легенда снизу */
+.oz-legend{position:absolute;right:16px;bottom:22px;z-index:800;background:var(--cream);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:10px 18px;display:flex;gap:22px;align-items:center;font-size:13px;color:var(--ink)}
+.oz-legend i{display:inline-block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);margin-right:8px;vertical-align:middle}
+@media(max-width:800px){.oz-legend{display:none}.header-center{display:none}.slide-panel{top:0!important;right:0!important;height:100%!important;width:100%!important;border-radius:0!important}}
+.leaflet-top.leaflet-right{top:12px;right:12px}
+.layers-toggle{position:relative;z-index:2}
+.layers-panel{top:52px!important}
