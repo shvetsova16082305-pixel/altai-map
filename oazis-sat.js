@@ -21,11 +21,19 @@ const css=document.createElement('style');css.textContent=`
 body.oz-sat .layers-wrap{top:64px!important}
 @media(max-width:800px){.oz-time{display:none}.oz-chips{max-width:calc(100% - 80px)}}`;
 document.head.appendChild(css);document.body.classList.add('oz-sat');
-// подложка: спутник + подписи
+// подложка: две темы (светлая «Камень и бирюза», тёмная «Ночной лес»)
 map.eachLayer(l=>{if(l instanceof L.TileLayer)map.removeLayer(l)});
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}).addTo(map);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',opacity:.9}).addTo(map);
-document.querySelectorAll('.leaflet-tile-pane').forEach(p=>p.style.filter='saturate(1.05) brightness(.92)');
+const E='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const img=L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,className:'oz-img',attribution:'Imagery © Esri, Maxar · Relief © Esri'}).addTo(map);
+const hs=L.tileLayer(E+'Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,className:'oz-hs'}).addTo(map);
+L.tileLayer(E+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',className:'oz-ref'}).addTo(map);
+const setTheme=t=>{document.body.classList.toggle('oz-dark',t==='dark');document.body.classList.toggle('oz-light',t!=='dark');try{localStorage.setItem('oz-theme',t)}catch(e){}};
+setTheme((()=>{try{return localStorage.getItem('oz-theme')}catch(e){}})()||'light');
+const hr=document.querySelector('.header-right');
+if(hr){const tg=document.createElement('button');tg.className='oz-toggle';tg.type='button';tg.title='Светлая / тёмная тема';tg.innerHTML='<span>☀</span><i></i><span>☾</span>';tg.onclick=()=>setTheme(document.body.classList.contains('oz-dark')?'light':'dark');hr.appendChild(tg)}
+// карточка при наведении на объект
+(C.cards||[]).forEach(c=>{if(!c.m)return;c.m.bindPopup(`<div class="oz-card">${c.photo?`<img src="${c.photo}" alt="">`:''}<div><b>${c.n}</b>${c.price?`<small>${c.price}</small>`:''}<a href="#" class="oz-more">Подробнее →</a></div></div>`,{closeButton:false,offset:[0,-10],className:'oz-pop',autoPan:false});
+ c.m.on('mouseover',()=>c.m.openPopup());c.m.on('popupopen',e=>{const a=e.popup.getElement().querySelector('.oz-more');if(a)a.onclick=ev=>{ev.preventDefault();c.open&&c.open()}})});
 // перелёты
 const fl=L.layerGroup().addTo(map);
 (C.flights||[]).forEach(f=>{L.polyline([f.from,C.hub],{color:'#fff',weight:1.5,opacity:.7,dashArray:'4 6',interactive:false}).addTo(fl);

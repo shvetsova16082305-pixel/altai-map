@@ -248,6 +248,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
 }
 </style>
 <link rel="stylesheet" href="oazis-skin.css?v=1">
+<link rel="stylesheet" href="oazis-theme.css?v=1">
 </head>
 <body>
 <div id="loginScreen" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#123746 0%,#1a5c6e 50%,#2d8cb2 100%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -283,7 +284,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
     <div class="header-left">
       <div>
         <div class="logo">Oazis Estate</div>
-        <div class="logo-sub">Агентство недвижимости</div>
+        <div class="logo-sub">Недвижимость</div>
       </div>
     </div>
     <div class="header-center"><select id="regsw" aria-label="Регион" onchange="if(this.value)location.href=this.value"><option value="" selected>Алтай и Шерегеш</option><option value="https://sochi-map.surge.sh/">Сочи и Туапсе</option></select>&nbsp;/ Карта проектов</div>
@@ -2164,7 +2165,7 @@ function navFallback(a,b){
 </script>
 <script>
 window.OZ_MAP=map;
-window.OZ_SAT={hub:[51.967,85.834],secMaxZoom:10,flMaxZoom:8,
+window.OZ_SAT={cards:points.filter(p=>projMarkers[p.n]).map(p=>({m:projMarkers[p.n],n:p.n,photo:p.photo,open:()=>{openPopup(p);map.flyTo([p.lat,p.lon],13,{duration:1.5})}})),hub:[51.967,85.834],secMaxZoom:10,flMaxZoom:8,
  sectors:[{n:"Майма · Аэропорт",c:[51.99,85.88],at:[52.12,86.25],r:.22},{n:'Долина Катуни',c:[51.62,86.0],r:.45},{n:'Белокуриха',c:[51.99,84.98],r:.4},{n:'Телецкое озеро',c:[51.8,87.3],r:.5},{n:'Шерегеш',c:[52.94,87.96],r:.3,z:13}],
  flights:[{n:'Москва, СПб',t:'4 ч 30 мин',from:[52.55,83.3]},{n:"Новосибирск",t:"1 ч",from:[52.85,84.0]}],
  timesTitle:'Время в пути',
@@ -2172,6 +2173,6 @@ window.OZ_SAT={hub:[51.967,85.834],secMaxZoom:10,flMaxZoom:8,
  points:async()=>{let pub={};try{pub=await (await fetch(FB+'pub/objects.json')).json()||{}}catch(e){}
    return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price}))}};
 </script>
-<script src="oazis-sat.js?v=1"></script>
+<script src="oazis-sat.js?v=2"></script>
 </body>
 </html>
