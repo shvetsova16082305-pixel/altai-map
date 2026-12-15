@@ -6,7 +6,7 @@ felixData.forEach(p=>{
   if(!p.coords||p.coords.length<3)return;
   const latlngs=[p.coords.map(c=>[c[0],c[1]])];
   if(p.holes&&p.holes.length){p.holes.forEach(h=>latlngs.push(h.map(c=>[c[0],c[1]])));}
-  const poly=L.polygon(latlngs,{color:'#e65100',weight:2.5,fillColor:'#ff9800',fillOpacity:0.28,dashArray:null});
+  const poly=L.polygon(latlngs,{color:'#e65100',weight:3.5,fillColor:'#ff9800',fillOpacity:0.5,dashArray:null});
   const m=felixMeta[p.id]||{};
   const popup='<div style="max-width:300px"><b style="color:#e65100">Земли Феликса</b><br><b>'+p.id+'</b><br>'
     +(m.area_m2?'<b>Площадь:</b> '+m.area_m2+' м² ('+m.area_ha+' га)<br>':'')
