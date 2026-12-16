@@ -66,3 +66,10 @@ body.oz-dark .oz-ref{filter:brightness(1.1)}
 
 .oz-time{right:auto!important;left:16px;bottom:56px!important;top:auto!important}
 body.oz-dark .num-marker,body.oz-dark .pin{border-color:#f3efe6!important}
+/* компактнее */
+.oz-sec{font-size:10px!important;padding:3px 9px 3px 5px!important;gap:5px!important;letter-spacing:.04em!important}
+.oz-sec i{width:9px!important;height:9px!important;border-width:2px!important}
+.oz-sec small{font-size:9.5px!important}
+.oz-fl{font-size:9.5px!important;padding:2px 7px!important}
+.oz-chips button{font-size:11px!important;padding:4px 10px!important}
+.oz-time{display:none!important}

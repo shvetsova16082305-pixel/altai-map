@@ -44,7 +44,7 @@ const secL=L.layerGroup().addTo(map);
 const chips=document.createElement('div');chips.className='oz-chips';map.getContainer().parentNode.appendChild(chips);
 Promise.resolve(C.points()).then(pts=>{
  const S=C.sectors.map(s=>({...s,items:[]}));
- pts.forEach(p=>{if(!p.lat)return;let best=null,bd=1e9;S.forEach(s=>{const d=d2([p.lat,p.lon],s.c);if(d<bd){bd=d;best=s}});if(best&&bd<(best.r||0.6)**2)best.items.push(p)});
+ pts.forEach(p=>{if(!p.lat)return;const mt=S.find(s=>s.match&&s.match(p));if(mt){mt.items.push(p);return}if(S.some(s=>s.match))return;let best=null,bd=1e9;S.forEach(s=>{const d=d2([p.lat,p.lon],s.c);if(d<bd){bd=d;best=s}});if(best&&bd<(best.r||0.6)**2)best.items.push(p)});
  const all=document.createElement('button');all.className='on';all.innerHTML=`Все<b>${pts.length}</b>`;all.onclick=()=>{map.flyToBounds(L.latLngBounds(pts.filter(p=>p.lat).map(p=>[p.lat,p.lon])).pad(.15),{duration:1.5});mark(all)};chips.appendChild(all);
  const mark=b=>chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
  S.filter(s=>s.items.length).forEach(s=>{

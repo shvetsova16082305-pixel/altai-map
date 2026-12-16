@@ -248,7 +248,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
 }
 </style>
 <link rel="stylesheet" href="oazis-skin.css?v=1">
-<link rel="stylesheet" href="oazis-theme.css?v=1">
+<link rel="stylesheet" href="oazis-theme.css?v=2">
 </head>
 <body>
 <div id="loginScreen" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#123746 0%,#1a5c6e 50%,#2d8cb2 100%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2166,13 +2166,11 @@ function navFallback(a,b){
 <script>
 window.OZ_MAP=map;
 window.OZ_SAT={cards:points.filter(p=>projMarkers[p.n]).map(p=>({m:projMarkers[p.n],n:p.n,photo:p.photo,open:()=>{openPopup(p);map.flyTo([p.lat,p.lon],13,{duration:1.5})}})),hub:[51.967,85.834],secMaxZoom:10,flMaxZoom:8,
- sectors:[{n:"Майма · Аэропорт",c:[51.99,85.88],at:[52.12,86.25],r:.22},{n:'Долина Катуни',c:[51.62,86.0],r:.45},{n:'Белокуриха',c:[51.99,84.98],r:.4},{n:'Телецкое озеро',c:[51.8,87.3],r:.5},{n:'Шерегеш',c:[52.94,87.96],r:.3,z:13}],
+ sectors:[{n:'Республика Алтай',c:[51.0,86.6],at:[50.9,86.3],match:p=>/Республика Алтай/.test(p.r)},{n:'Алтайский край',c:[52.5,83.5],at:[52.6,83.2],match:p=>/Алтайский край/.test(p.r)},{n:'Шерегеш',c:[52.94,87.96],at:[52.6,88.3],z:13,match:p=>/Шерегеш|Кемеров/.test(p.r)}],
  flights:[{n:'Москва, СПб',t:'4 ч 30 мин',from:[52.55,83.3]},{n:"Новосибирск",t:"1 ч",from:[52.85,84.0]}],
- timesTitle:'Время в пути',
- times:[['Москва → Горно-Алтайск','≈ 4 ч 30 мин'],['Новосибирск → Горно-Алтайск','≈ 1 ч'],['Аэропорт → Майма','≈ 10 мин'],['Аэропорт → Чемал','≈ 1 ч 40 мин'],['Аэропорт → Белокуриха','≈ 2 ч 40 мин'],['Новокузнецк → Шерегеш','≈ 2 ч']],
  points:async()=>{let pub={};try{pub=await (await fetch(FB+'pub/objects.json')).json()||{}}catch(e){}
-   return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price}))}};
+   return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price,r:p.r}))}};
 </script>
-<script src="oazis-sat.js?v=2"></script>
+<script src="oazis-sat.js?v=3"></script>
 </body>
 </html>
