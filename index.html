@@ -2170,8 +2170,8 @@ window.OZ_SAT={ill:{light:'img/ill-light.jpg',dark:'img/ill-dark.jpg',w:1146,h:4
  points:async()=>{let pub={};try{pub=await (await fetch(FB+'pub/objects.json')).json()||{}}catch(e){}
    return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price,r:p.r,n:p.n}))}};
 </script>
-<script src="oazis-ru.js?v=2"></script>
-<script src="oazis-sat.js?v=9"></script>
-<script src="oazis-3d.js?v=10"></script>
+<script src="oazis-ru.js?v=4"></script>
+<script src="oazis-sat.js?v=10"></script>
+<script src="oazis-3d.js?v=11"></script>
 </body>
 </html>

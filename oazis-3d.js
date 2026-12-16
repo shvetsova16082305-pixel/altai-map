@@ -41,7 +41,7 @@ async function open3d(){
     roads:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
     ...(window.OZ_RU?OZ_RU.sources:{}),
     dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain: Mapzen/AWS'},
-    rdem:OZ_RU.dem,dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14}},
+    rdem:OZ_RU.dem,...OZ_RU.esri,dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14}},
     layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.05,'raster-contrast':0.12,'raster-brightness-max':1}},{id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.25,'hillshade-shadow-color':'#14211b','hillshade-highlight-color':'#ffffff','hillshade-illumination-anchor':'map'}},...OZ_RU.relief(dark()),{id:'roads',type:'raster',source:'roads',paint:{'raster-opacity':0.95}},...(window.OZ_RU?OZ_RU.layers:[])],
     terrain:{source:'dem',exaggeration:1.4},sky:{}}});
   if(C.zones){const fc={type:'FeatureCollection',features:C.zones.map(z=>({type:'Feature',properties:{c:z.color},geometry:{type:'Polygon',coordinates:[[...z.poly,z.poly[0]]]}}))};

@@ -18,14 +18,16 @@ window.OZ_RU={
 // Графический рельеф «как на эскизе»: светлая «Камень и бирюза» / тёмная «Ночной лес»
 (function(){
 const R=window.OZ_RU;
-R.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Рельеф: Mapzen/AWS'};
+R.esri={eshs:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:16,attribution:'Relief © Esri'},esat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18}};
+R.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Рельеф: Mapzen/AWS'};
 R.relief=d=>[
  {id:'r-bg',type:'background',paint:{'background-color':d?'#1f2e24':'#efe9d8'}},
- {id:'r-cr',type:'color-relief',source:'rdem',paint:{'color-relief-color':d
+ {id:'r-sat',type:'raster',source:'esat',paint:{'raster-opacity':1,'raster-saturation':d?-.15:.05,'raster-contrast':d?.15:.12,'raster-brightness-min':d?0:.12,'raster-brightness-max':d?.72:1}},
+ {id:'r-cr',type:'color-relief',source:'rdem',paint:{'color-relief-opacity':d?.3:.38,'color-relief-color':d
   ?['interpolate',['linear'],['elevation'],-10,'#173a3f',0,'#203026',400,'#26392a',900,'#2c452d',1400,'#34473a',1900,'#5d6563',2500,'#a3a9a9',3200,'#eef1f1']
   :['interpolate',['linear'],['elevation'],-10,'#a7d3d6',0,'#f0ead9',250,'#e9e1c9',500,'#dcdab4',800,'#a9b67e',1200,'#7d935e',1650,'#a4a196',2200,'#d6d4cc',2800,'#fbfbf9']}},
- {id:'r-wood',type:'fill',source:'omt','source-layer':'landcover',filter:['==',['get','class'],'wood'],paint:{'fill-pattern':'oz-tree','fill-opacity':d?.55:.7}},
- {id:'r-hs',type:'hillshade',source:'rdem',paint:{'hillshade-method':'igor','hillshade-exaggeration':d?.75:.6,'hillshade-shadow-color':d?'#04070a':'#4d4636','hillshade-highlight-color':d?'#cfd8cf':'#ffffff','hillshade-accent-color':d?'#0b1410':'#6b624c'}},
+ {id:'r-wood',type:'fill',source:'omt','source-layer':'landcover',filter:['==',['get','class'],'wood'],paint:{'fill-pattern':'oz-tree','fill-opacity':0}},
+ {id:'r-hs',type:'hillshade',source:'rdem',paint:{'hillshade-method':'multidirectional','hillshade-exaggeration':d?.3:.22,'hillshade-shadow-color':d?'#04070a':'#4d4636','hillshade-highlight-color':d?'#cfd8cf':'#ffffff','hillshade-accent-color':d?'#0b1410':'#6b624c'}},
  {id:'r-wa',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':d?'#1d4a50':'#8cc8cc'}},
  {id:'r-wl',type:'line',source:'omt','source-layer':'waterway',filter:['in',['get','class'],['literal',['river','canal']]],paint:{'line-color':d?'#46b0c0':'#3c9fb2','line-width':['interpolate',['linear'],['zoom'],5,.8,9,1.6,13,3]}},
  {id:'r-bd',type:'line',source:'omt','source-layer':'boundary',filter:['all',['<=',['get','admin_level'],6],['==',['get','maritime'],0]],paint:{'line-color':d?'#aab5a4':'#7d7663','line-width':['match',['get','admin_level'],4,1.4,.7],'line-dasharray':[3,2],'line-opacity':.75}}];

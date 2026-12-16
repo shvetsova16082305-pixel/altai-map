@@ -33,7 +33,7 @@ L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZo
  if(!window.maplibregl||!L.maplibreGL||!window.OZ_RU)return;
  const dk=()=>document.body.classList.contains('oz-dark');
  map.createPane('ozrel');map.getPane('ozrel').style.zIndex=250;map.getPane('ozrel').style.pointerEvents='none';
- const rel=L.maplibreGL({pane:'ozrel',interactive:false,style:{version:8,sources:{...OZ_RU.sources,rdem:OZ_RU.dem},layers:OZ_RU.relief(dk())}}).addTo(map);
+ const rel=L.maplibreGL({pane:'ozrel',interactive:false,style:{version:8,sources:{...OZ_RU.sources,rdem:OZ_RU.dem,...OZ_RU.esri},layers:OZ_RU.relief(dk())}}).addTo(map);
  const rg=rel.getMaplibreMap();rg.on('styleimagemissing',e=>{if(e.id==='oz-tree')OZ_RU.addTrees(rg,dk())});
  new MutationObserver(()=>OZ_RU.restyle(rg,dk())).observe(document.body,{attributes:true,attributeFilter:['class']});
  const st=document.createElement('style');st.textContent='body:not(.oz-relief) .leaflet-ozrel-pane{display:none}body.oz-relief .oz-img,body.oz-relief .oz-hs{visibility:hidden}.oz-modebtn{position:absolute;right:16px;top:196px;z-index:820;background:var(--pn,#fff);color:var(--pni,#222);border:1px solid var(--ln,#ddd);border-radius:10px;padding:8px 14px;font:700 13px "Segoe UI",system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}';document.head.appendChild(st);
