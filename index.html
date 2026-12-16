@@ -587,11 +587,11 @@ const points=[
     desc:"Комплекс апартаментов — готовое решение для отдыха и инвестиций в сердце Алтая. Расположен в ОЭЗ «Бирюзовая Катунь» на берегу озера и реки Катунь, в 10 минутах езды от ГЛК Манжерок и 30 минутах от аэропорта. Из окон — виды на горы и реку. В I очереди работают ресепшен, ресторан, кафе, магазины, аптека и сервис доставки. Во II очереди — СПА-комплекс с 2 бассейнами. Инфраструктура района: пляж, бассейны, кафе, прогулочные маршруты и активный досуг. Операционное управление — федеральный отельный оператор Cosmos Hotel Group (АФК «Система»): реклама, заселение, уборка, техобслуживание. Условия гибкие: можно передать в управление, оставить себе или сдавать самостоятельно. Источник: «ЮГ Групп».",
     criteria:[["info","Река: р. Катунь (на берегу)"],["info","ОЭЗ туристско-рекреационного типа"],["yes","10 мин от ГЛК Манжерок"],["yes","30 мин от аэропорта"]],links:[["Сайт проекта ↗","https://altay-apart.ru/"]]},
   // === Шерегеш (добавлено 13.12.2026) ===
-  {n:"Алтын-Шор",sid:"altyn-shor",t:"project",r:"Кемеровская обл. (Шерегеш)",lat:52.933775,lon:87.956414,addr:"Шерегеш, Горная Шория",url:"https://altinshor.site/",ld:"left",lo:[-12,0],num:17,photo:"img/altyn-shor-main.jpg",price:"12,45 млн ₽",
+  {n:"Алтын-Шор",sid:"altyn-shor",plan:"img/altyn-shor-masterplan.jpg",t:"project",r:"Кемеровская обл. (Шерегеш)",lat:52.933775,lon:87.956414,addr:"Шерегеш, Горная Шория",url:"https://altinshor.site/",ld:"left",lo:[-12,0],num:17,photo:"img/altyn-shor-main.jpg",price:"12,45 млн ₽",
     badges:["апартаменты","отель Mantera","Шерегеш"],
     specs:[["от 12 млн ₽","номер 26 м²"],["IV кв. 2028","сдача"],["от 10%","доходность в год*"]],
     desc:"Апарт-отель в новом секторе F Шерегеша (курорт «Алтын Шор» на 54 га), оператор — Mantera. Номера 26 м² от 12 млн ₽ и 52 м² от 24,1 млн ₽, по данным застройщика от 10% годовых. На крыше термальный комплекс, ресторан, круглосуточный ресепшн, эстакадный паркинг. Проектное финансирование Сбера. *по данным застройщика.",
-    criteria:[["info","Кемеровская обл., Таштагольский р-н"],["yes","Горнолыжный курорт, всесезонный турпоток"],["yes","Термальный комплекс на крыше"]],links:[["3D-тур по комплексу ↗","https://altinshor.site/tour1/"],["Мастер-план курорта ↗","img/altyn-shor-masterplan.jpg"],["3D-тур: апартаменты 1С ↗","https://altinshor.site/tour.apart1/"],["3D-тур: апартаменты 3С ↗","https://altinshor.site/tour.apart2/"],["Сайт отеля ↗","https://altinshor.site/"]]},
+    criteria:[["info","Кемеровская обл., Таштагольский р-н"],["yes","Горнолыжный курорт, всесезонный турпоток"],["yes","Термальный комплекс на крыше"]],links:[["3D-тур по комплексу ↗","https://altinshor.site/tour1/"],["3D-тур: апартаменты 1С ↗","https://altinshor.site/tour.apart1/"],["3D-тур: апартаменты 3С ↗","https://altinshor.site/tour.apart2/"],["Сайт отеля ↗","https://altinshor.site/"]]},
   {n:"Шория Град",sid:"shoria",t:"project",r:"Кемеровская обл. (Шерегеш)",lat:52.9236,lon:87.9868,addr:"Шерегеш, ул. Гагарина",url:"",ld:"right",lo:[12,6],num:18,photo:"img/shoria-1.jpg",price:"5,2 млн ₽",
     badges:["квартиры","СДС-Строй","Шерегеш"],
     specs:[["17–88 м²","квартиры"],["дома 1–5","уже сданы"],["7 мин","до секторов A и E"]],
@@ -1786,6 +1786,8 @@ function openPopup(p){
   if(p.url&&!(p.links||[]).some(l=>l[1]===p.url)){
     const a=document.createElement('a');a.className='sp-btn-secondary';a.href=p.url;a.target='_blank';a.rel='noopener';a.textContent='Сайт проекта ↗';btns.appendChild(a);
   }
+  {let pl=document.getElementById('spPlan');if(!pl){pl=document.createElement('div');pl.id='spPlan';btns.parentNode.insertBefore(pl,btns.nextSibling)}
+   pl.innerHTML=p.plan?`<div style="margin:12px 0 4px;font-weight:700;font-size:13px">Мастер-план курорта</div><a href="${p.plan}" target="_blank" rel="noopener"><img src="${p.plan}" alt="Мастер-план" style="width:100%;border-radius:10px;display:block"></a>`:'';}
   loadLive(p);
 
   const price=document.getElementById('spPrice');
