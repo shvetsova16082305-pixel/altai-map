@@ -15,3 +15,25 @@ window.OZ_RU={
   {id:'ru-state',type:'symbol',source:'omt','source-layer':'place',maxzoom:8,filter:['==',['get','class'],'state'],layout:{'text-field':N,'text-font':FB,'text-size':13,'text-transform':'uppercase','text-letter-spacing':.1},paint:{'text-color':'#fff','text-halo-color':'rgba(10,20,16,.7)','text-halo-width':1.2}}
  ]};
 })();
+// Графический рельеф «как на эскизе»: светлая «Камень и бирюза» / тёмная «Ночной лес»
+(function(){
+const R=window.OZ_RU;
+R.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Рельеф: Mapzen/AWS'};
+R.relief=d=>[
+ {id:'r-bg',type:'background',paint:{'background-color':d?'#1f2e24':'#efe9d8'}},
+ {id:'r-cr',type:'color-relief',source:'rdem',paint:{'color-relief-color':d
+  ?['interpolate',['linear'],['elevation'],-10,'#173a3f',0,'#203026',400,'#26392a',900,'#2c452d',1400,'#34473a',1900,'#5d6563',2500,'#a3a9a9',3200,'#eef1f1']
+  :['interpolate',['linear'],['elevation'],-10,'#a7d3d6',0,'#f0ead9',250,'#e9e1c9',500,'#dcdab4',800,'#a9b67e',1200,'#7d935e',1650,'#a4a196',2200,'#d6d4cc',2800,'#fbfbf9']}},
+ {id:'r-wood',type:'fill',source:'omt','source-layer':'landcover',filter:['==',['get','class'],'wood'],paint:{'fill-pattern':'oz-tree','fill-opacity':d?.55:.7}},
+ {id:'r-hs',type:'hillshade',source:'rdem',paint:{'hillshade-method':'igor','hillshade-exaggeration':d?.75:.6,'hillshade-shadow-color':d?'#04070a':'#4d4636','hillshade-highlight-color':d?'#cfd8cf':'#ffffff','hillshade-accent-color':d?'#0b1410':'#6b624c'}},
+ {id:'r-wa',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':d?'#1d4a50':'#8cc8cc'}},
+ {id:'r-wl',type:'line',source:'omt','source-layer':'waterway',filter:['in',['get','class'],['literal',['river','canal']]],paint:{'line-color':d?'#46b0c0':'#3c9fb2','line-width':['interpolate',['linear'],['zoom'],5,.8,9,1.6,13,3]}},
+ {id:'r-bd',type:'line',source:'omt','source-layer':'boundary',filter:['all',['<=',['get','admin_level'],6],['==',['get','maritime'],0]],paint:{'line-color':d?'#aab5a4':'#7d7663','line-width':['match',['get','admin_level'],4,1.4,.7],'line-dasharray':[3,2],'line-opacity':.75}}];
+R.addTrees=(m,d)=>{const c=document.createElement('canvas');c.width=c.height=20;const x=c.getContext('2d');
+ const tr=(a,b,s)=>{x.fillStyle=d?'#14261a':'#3f6a3c';x.beginPath();x.moveTo(a,b-s);x.lineTo(a-s*.55,b+s*.6);x.lineTo(a+s*.55,b+s*.6);x.fill();x.fillStyle=d?'#1d3424':'#5b8a4f';x.beginPath();x.moveTo(a,b-s);x.lineTo(a-s*.2,b+s*.6);x.lineTo(a+s*.45,b+s*.6);x.fill()};
+ tr(5,7,4.5);tr(15,15,5);tr(14,4,3);
+ const im=x.getImageData(0,0,20,20);if(m.hasImage('oz-tree'))m.updateImage('oz-tree',im);else m.addImage('oz-tree',im,{pixelRatio:1.4})};
+R.restyle=(m,d)=>{if(!m||!m.getLayer('r-cr'))return;R.addTrees(m,d);R.relief(d).forEach(l=>Object.entries(l.paint).forEach(([k,v])=>{try{m.setPaintProperty(l.id,k,v)}catch(e){}}))};
+R.mode=()=>{try{return localStorage.getItem('oz-mode')||'relief'}catch(e){return 'relief'}};
+R.setMode=v=>{try{localStorage.setItem('oz-mode',v)}catch(e){};document.body.classList.toggle('oz-relief',v==='relief');window.dispatchEvent(new Event('ozmode'))};
+})();
