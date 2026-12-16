@@ -7,6 +7,7 @@ const css=document.createElement('style');css.textContent=`
 .oz3d-btn:hover{background:var(--teal,#2f8f8a);color:#fff}
 #oz3d{position:absolute;inset:0;z-index:1500;display:none;background:#1b2a23}
 #oz3d.on{display:block}
+body:has(#oz3d.on) .slide-panel,body:has(#oz3d.on) #sp{z-index:1600!important}
 #oz3d .bar{position:absolute;right:16px;top:16px;z-index:5;display:flex;gap:8px}
 #oz3d .bar button{background:rgba(250,247,241,.95);color:#23302b;border:0;border-radius:10px;padding:8px 14px;font:600 13px "Segoe UI",system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #oz3d .bar button.on{background:#2f8f8a;color:#fff}
@@ -50,6 +51,8 @@ async function open3d(){
 }
 function close3d(){box.classList.remove('on');cancelAnimationFrame(raf);raf=null;last=0}
 btn.onclick=open3d;
+// клик в нижнем списке / по 2D: 3D летит к объекту, карточка поверх 3D
+map2d.on('moveend',()=>{if(!gl||!box.classList.contains('on'))return;const c=map2d.getCenter();rot=false;box.querySelector('[data-a=rot]').classList.remove('on');gl.flyTo({center:[c.lng,c.lat],zoom:Math.max(14,map2d.getZoom()+1),pitch:60,duration:2500,essential:true})});
 box.querySelector('.bar').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='x')close3d();
  if(a==='rot'){rot=!rot;e.target.classList.toggle('on',rot)}
