@@ -73,3 +73,5 @@ body.oz-dark .num-marker,body.oz-dark .pin{border-color:#f3efe6!important}
 .oz-fl{font-size:9.5px!important;padding:2px 7px!important}
 .oz-chips button{font-size:11px!important;padding:4px 10px!important}
 .oz-time{display:none!important}
+
+.oz-sec,.oz-fl{display:none!important}

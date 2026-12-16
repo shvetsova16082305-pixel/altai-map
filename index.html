@@ -248,7 +248,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
 }
 </style>
 <link rel="stylesheet" href="oazis-skin.css?v=1">
-<link rel="stylesheet" href="oazis-theme.css?v=2">
+<link rel="stylesheet" href="oazis-theme.css?v=3">
 </head>
 <body>
 <div id="loginScreen" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#123746 0%,#1a5c6e 50%,#2d8cb2 100%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2166,8 +2166,7 @@ function navFallback(a,b){
 <script>
 window.OZ_MAP=map;
 window.OZ_SAT={openCard:sid=>{const p=points.find(x=>x.sid===sid);if(p){map.setView([p.lat,p.lon],13);openPopup(p)}},c3d:[51.86,85.86],z3d:10.6,labels3d:[{n:'Алтайский край',c:[52.55,83.6],big:1},{n:'Республика Алтай',c:[50.9,86.9],big:1},{n:'Шерегеш',c:[52.75,88.25],big:1},{n:'Барнаул',c:[53.35,83.77]},{n:'Бийск',c:[52.54,85.21]},{n:'Горно-Алтайск',c:[51.96,85.96]},{n:'Белокуриха',c:[51.99,84.99]},{n:'Майма',c:[52.0,85.9]},{n:'Манжерок',c:[51.82,85.79]},{n:'Чемал',c:[51.41,86.0]},{n:'Артыбаш · Телецкое',c:[51.79,87.27]},{n:'Таштагол',c:[52.76,87.85]}],noPrice:true,cards:points.filter(p=>projMarkers[p.n]).map(p=>({m:projMarkers[p.n],n:p.n,photo:p.photo,open:()=>{openPopup(p);map.flyTo([p.lat,p.lon],13,{duration:1.5})}})),hub:[51.967,85.834],secMaxZoom:10,flMaxZoom:8,
- sectors:[{n:'Республика Алтай',c:[51.0,86.6],at:[50.9,86.3],match:p=>/Республика Алтай/.test(p.r)},{n:'Алтайский край',c:[52.5,83.5],at:[52.6,83.2],match:p=>/Алтайский край/.test(p.r)},{n:'Шерегеш',c:[52.94,87.96],at:[52.6,88.3],z:13,match:p=>/Шерегеш|Кемеров/.test(p.r)}],
- flights:[{n:'Москва, СПб',t:'4 ч 30 мин',from:[52.55,83.3]},{n:"Новосибирск",t:"1 ч",from:[52.85,84.0]}],
+ sectors:[{n:'Республика Алтай',c:[51.0,86.6],at:[50.9,86.3],match:p=>/Республика Алтай/.test(p.r)},{n:'Алтайский край',c:[52.5,83.5],at:[52.6,83.2],match:p=>/Алтайский край/.test(p.r)},{n:'Шерегеш',c:[52.94,87.96],at:[52.6,88.3],z:13,match:p=>/Шерегеш|Кемеров/.test(p.r)}], 
  points:async()=>{let pub={};try{pub=await (await fetch(FB+'pub/objects.json')).json()||{}}catch(e){}
    return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price,r:p.r,n:p.n}))}};
 </script>
