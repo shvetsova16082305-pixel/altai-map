@@ -41,14 +41,17 @@ async function open3d(){
   ['mousedown','touchstart','wheel'].forEach(ev=>gl.getCanvas().addEventListener(ev,()=>{rot=false;box.querySelector('[data-a=rot]').classList.remove('on')}));
   const pts=await Promise.resolve(C.points());
   pts.filter(p=>p.lat).forEach(p=>{const el=document.createElement('div');el.innerHTML=`<div class="oz3d-pin"></div>`+(p.n?`<div class="oz3d-lbl">${p.n}</div>`:'');el.className='oz3d-m';el.style.cssText='display:flex;flex-direction:column;align-items:center';
-   const pop=new maplibregl.Popup({offset:14,closeButton:false}).setHTML(`<b>${p.n||''}</b>${p.price?'<br>'+p.price:''}`);
-   new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([p.lon,p.lat]).setPopup(pop).addTo(gl)});
+   const pop=new maplibregl.Popup({offset:14,closeButton:false}).setHTML(`<b>${p.n||''}</b>${p.price?'<br>'+p.price:''}<br><a href="#" class="oz3d-open" style="color:#e0614a;font-weight:600">Карточка проекта →</a>`);
+   pop.on('open',()=>{const a=pop.getElement().querySelector('.oz3d-open');if(a)a.onclick=ev=>{ev.preventDefault();close3d();C.openCard&&C.openCard(p.sid)}});
+   new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([p.lon,p.lat]).addTo(gl);
+   el.addEventListener('click',ev=>{ev.stopPropagation();pop.setLngLat([p.lon,p.lat]).addTo(gl);rot=false;box.querySelector('[data-a=rot]').classList.remove('on');gl.flyTo({center:[p.lon,p.lat],zoom:14.5,pitch:60,duration:2500,essential:true})})});
  }else{gl.jumpTo({center:[c.lng,c.lat],zoom:z});gl.resize()}
  rot=true;box.querySelector('[data-a=rot]').classList.add('on');if(!raf)raf=requestAnimationFrame(spin);
 }
+function close3d(){box.classList.remove('on');cancelAnimationFrame(raf);raf=null;last=0}
 btn.onclick=open3d;
 box.querySelector('.bar').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
- if(a==='x'){box.classList.remove('on');cancelAnimationFrame(raf);raf=null;last=0}
+ if(a==='x')close3d();
  if(a==='rot'){rot=!rot;e.target.classList.toggle('on',rot)}
  if(a==='n'){rot=false;box.querySelector('[data-a=rot]').classList.remove('on');gl&&gl.easeTo({bearing:0,duration:800})}};
 })();
