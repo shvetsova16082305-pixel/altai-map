@@ -26,6 +26,7 @@ map.eachLayer(l=>{if(l instanceof L.TileLayer)map.removeLayer(l)});
 const E='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const img=L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,className:'oz-img',attribution:'Imagery © Esri, Maxar · Relief © Esri'}).addTo(map);
 const hs=L.tileLayer(E+'Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,className:'oz-hs'}).addTo(map);
+L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',className:'oz-ref',opacity:.85}).addTo(map);
 L.tileLayer(E+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',className:'oz-ref'}).addTo(map);
 const setTheme=t=>{document.body.classList.toggle('oz-dark',t==='dark');document.body.classList.toggle('oz-light',t!=='dark');try{localStorage.setItem('oz-theme',t)}catch(e){}};
 setTheme((()=>{try{return localStorage.getItem('oz-theme')}catch(e){}})()||'light');

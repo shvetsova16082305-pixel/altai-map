@@ -24,16 +24,17 @@ const spin=t=>{if(rot&&gl&&!gl.isMoving()){const dt=last?t-last:16;gl.setBearing
 async function open3d(){
  box.classList.add('on');
  if(!window.maplibregl){await load('link','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css');await load('script','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js')}
- const c=map2d.getCenter(),z=Math.max(map2d.getZoom(),C.z3d||9.5);
+ const c=C.c3d?{lat:C.c3d[0],lng:C.c3d[1]}:map2d.getCenter(),z=C.c3d?(C.z3d||10.5):Math.max(map2d.getZoom(),C.z3d||10.5);
  if(!gl){
-  gl=new maplibregl.Map({container:'oz3dm',center:[c.lng,c.lat],zoom:z,pitch:65,bearing:-20,maxPitch:80,attributionControl:{compact:true},
+  gl=new maplibregl.Map({container:'oz3dm',center:[c.lng,c.lat],zoom:z,pitch:55,bearing:-20,maxPitch:80,attributionControl:{compact:true},
    style:{version:8,sources:{
     sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar'},
+    roads:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
     ref:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
     dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain: Mapzen/AWS'},
     dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14}},
-    layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.05,'raster-contrast':0.12,'raster-brightness-max':1}},{id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.55,'hillshade-shadow-color':'#14211b','hillshade-highlight-color':'#ffffff','hillshade-illumination-anchor':'map'}},{id:'ref',type:'raster',source:'ref',paint:{'raster-opacity':0.9}}],
-    terrain:{source:'dem',exaggeration:2.2},sky:{}}});
+    layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.05,'raster-contrast':0.12,'raster-brightness-max':1}},{id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.25,'hillshade-shadow-color':'#14211b','hillshade-highlight-color':'#ffffff','hillshade-illumination-anchor':'map'}},{id:'roads',type:'raster',source:'roads',paint:{'raster-opacity':0.95}},{id:'ref',type:'raster',source:'ref',paint:{'raster-opacity':0.9}}],
+    terrain:{source:'dem',exaggeration:1.4},sky:{}}});
   (C.labels3d||[]).forEach(l=>{const el=document.createElement('div');el.className=l.big?'oz3d-reg':'oz3d-city';el.innerHTML=l.big?l.n:'<i></i>'+l.n;new maplibregl.Marker({element:el,anchor:l.big?'center':'left'}).setLngLat([l.c[1],l.c[0]]).addTo(gl)});
   gl.on('error',e=>console.error('3D',e.error&&e.error.message));
   gl.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
