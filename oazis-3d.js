@@ -12,8 +12,8 @@ const css=document.createElement('style');css.textContent=`
 #oz3d .bar button.on{background:#2f8f8a;color:#fff}
 #oz3d .hint{position:absolute;left:16px;bottom:16px;z-index:5;background:rgba(20,32,27,.75);color:#fff;border-radius:10px;padding:6px 12px;font:12px "Segoe UI",system-ui}
 .oz3d-pin{width:18px;height:18px;border-radius:50%;background:#e0614a;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
-.oz3d-lbl{display:none;transform:translateY(-26px);background:rgba(250,247,241,.95);color:#23302b;border-radius:8px;padding:2px 8px;font:600 13px 'Cormorant Garamond',Georgia,serif;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.oz3d-m:hover .oz3d-lbl{display:block}
+.oz3d-lbl{transform:translateY(-24px);background:rgba(250,247,241,.95);color:#23302b;border-radius:8px;padding:2px 8px;font:600 12px 'Cormorant Garamond',Georgia,serif;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.oz3d-m:hover{z-index:9}.oz3d-reg{font:600 30px 'Cormorant Garamond',Georgia,serif;letter-spacing:.12em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);pointer-events:none;white-space:nowrap}.oz3d-city{display:flex;align-items:center;gap:6px;font:600 15px 'Cormorant Garamond',Georgia,serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.9);pointer-events:none;white-space:nowrap}.oz3d-city i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 4px #000}
 .maplibregl-popup-content{border-radius:10px;font:13px "Segoe UI",system-ui}`;
 document.head.appendChild(css);
 const wrap=map2d.getContainer().parentNode;
@@ -28,10 +28,14 @@ async function open3d(){
  if(!gl){
   gl=new maplibregl.Map({container:'oz3dm',center:[c.lng,c.lat],zoom:z,pitch:65,bearing:-20,maxPitch:80,attributionControl:{compact:true},
    style:{version:8,sources:{
-    sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery © Esri, Maxar'},
-    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain: Mapzen/AWS'}},
-    layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.1,'raster-brightness-max':0.95}},{id:'hs',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':0.35,'hillshade-shadow-color':'#1b2a23'}}],
-    terrain:{source:'dem',exaggeration:1.6},sky:{}}});
+    sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar'},
+    ref:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
+    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain: Mapzen/AWS'},
+    dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14}},
+    layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.05,'raster-contrast':0.12,'raster-brightness-max':1}},{id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.55,'hillshade-shadow-color':'#14211b','hillshade-highlight-color':'#ffffff','hillshade-illumination-anchor':'map'}},{id:'ref',type:'raster',source:'ref',paint:{'raster-opacity':0.9}}],
+    terrain:{source:'dem',exaggeration:2.2},sky:{}}});
+  (C.labels3d||[]).forEach(l=>{const el=document.createElement('div');el.className=l.big?'oz3d-reg':'oz3d-city';el.innerHTML=l.big?l.n:'<i></i>'+l.n;new maplibregl.Marker({element:el,anchor:l.big?'center':'left'}).setLngLat([l.c[1],l.c[0]]).addTo(gl)});
+  gl.on('error',e=>console.error('3D',e.error&&e.error.message));
   gl.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
   ['mousedown','touchstart','wheel'].forEach(ev=>gl.getCanvas().addEventListener(ev,()=>{rot=false;box.querySelector('[data-a=rot]').classList.remove('on')}));
   const pts=await Promise.resolve(C.points());
