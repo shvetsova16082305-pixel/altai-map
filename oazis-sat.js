@@ -48,9 +48,9 @@ Promise.resolve(C.points()).then(pts=>{
  const all=document.createElement('button');all.className='on';all.innerHTML=`Все<b>${pts.length}</b>`;all.onclick=()=>{map.flyToBounds(L.latLngBounds(pts.filter(p=>p.lat).map(p=>[p.lat,p.lon])).pad(.15),{duration:1.5});mark(all)};chips.appendChild(all);
  const mark=b=>chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
  S.filter(s=>s.items.length).forEach(s=>{
-  const min=Math.min(...s.items.map(p=>money(p.price)).filter(Boolean));const pr=isFinite(min)?fmt(min):'';
+  const min=Math.min(...s.items.map(p=>money(p.price)).filter(Boolean));const pr=(!C.noPrice&&isFinite(min))?fmt(min):'';
   const go=()=>{const b=L.latLngBounds(s.items.map(p=>[p.lat,p.lon]));map.flyToBounds(b.pad(.4),{maxZoom:s.z||13,duration:1.5})};
-  L.marker(s.at||s.c,{zIndexOffset:9500,icon:L.divIcon({className:'',html:`<div class="oz-sec"><i></i><div>${s.n}<small>${pr||s.items.length+' объект.'}</small></div></div>`,iconSize:null,iconAnchor:[10,14]})}).on('click',go).addTo(secL);
+  L.marker(s.at||s.c,{zIndexOffset:9500,icon:L.divIcon({className:'',html:`<div class="oz-sec"><i></i><div>${s.n}${pr?'<small>'+pr+'</small>':''}</div></div>`,iconSize:null,iconAnchor:[10,14]})}).on('click',go).addTo(secL);
   const b=document.createElement('button');b.innerHTML=`<i></i>${s.n}<b>${s.items.length}</b>`;b.onclick=()=>{go();mark(b)};chips.appendChild(b)});
  const upd=()=>{const z=map.getZoom();z<=(C.secMaxZoom||10)?map.addLayer(secL):map.removeLayer(secL);z<=(C.flMaxZoom||9)?map.addLayer(fl):map.removeLayer(fl)};map.on('zoomend',upd);upd();
 });
