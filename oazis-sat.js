@@ -61,3 +61,10 @@ Promise.resolve(C.points()).then(pts=>{
  const upd=()=>{const z=map.getZoom();z<=(C.secMaxZoom||10)?map.addLayer(secL):map.removeLayer(secL);z<=(C.flMaxZoom||9)?map.addLayer(fl):map.removeLayer(fl)};map.on('zoomend',upd);upd();
 });
 })();
+
+// Зоны (сектора курорта)
+(function(){const C=window.OZ_SAT||{},map=window.OZ_MAP;if(!map||!C.zones)return;
+ const st=document.createElement('style');st.textContent='.oz-zone{background:none;border:0;color:#fff;font:700 13px "Segoe UI",system-ui;letter-spacing:.06em;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;text-align:center}';document.head.appendChild(st);
+ const g=L.layerGroup();C.zones.forEach(z=>{const ll=z.poly.map(p=>[p[1],p[0]]);const pg=L.polygon(ll,{color:z.color,weight:2,fillColor:z.color,fillOpacity:.38});g.addLayer(pg);
+  g.addLayer(L.marker(pg.getBounds().getCenter(),{interactive:false,icon:L.divIcon({className:'oz-zone',html:z.n.toUpperCase(),iconSize:[110,18],iconAnchor:[55,9]})}))});
+ const upd=()=>{map.getZoom()>=11?g.addTo(map):g.remove()};map.on('zoomend',upd);upd()})();

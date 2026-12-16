@@ -36,6 +36,9 @@ async function open3d(){
     dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14}},
     layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.05,'raster-contrast':0.12,'raster-brightness-max':1}},{id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.25,'hillshade-shadow-color':'#14211b','hillshade-highlight-color':'#ffffff','hillshade-illumination-anchor':'map'}},{id:'roads',type:'raster',source:'roads',paint:{'raster-opacity':0.95}},...(window.OZ_RU?OZ_RU.layers:[])],
     terrain:{source:'dem',exaggeration:1.4},sky:{}}});
+  if(C.zones){const fc={type:'FeatureCollection',features:C.zones.map(z=>({type:'Feature',properties:{c:z.color},geometry:{type:'Polygon',coordinates:[[...z.poly,z.poly[0]]]}}))};
+   gl.on('load',()=>{gl.addSource('zones',{type:'geojson',data:fc});gl.addLayer({id:'zf',type:'fill',source:'zones',paint:{'fill-color':['get','c'],'fill-opacity':.4}});gl.addLayer({id:'zl',type:'line',source:'zones',paint:{'line-color':['get','c'],'line-width':2}})});
+   C.zones.forEach(z=>{const n=z.poly.length,x=z.poly.reduce((a,p)=>a+p[0],0)/n,y=z.poly.reduce((a,p)=>a+p[1],0)/n;const el=document.createElement('div');el.className='oz3d-reg';el.style.fontSize='13px';el.textContent=z.n.toUpperCase();new maplibregl.Marker({element:el}).setLngLat([x,y]).addTo(gl)})}
   (C.labels3d||[]).forEach(l=>{const el=document.createElement('div');el.className=l.big?'oz3d-reg':'oz3d-city';el.innerHTML=l.big?l.n:'<i></i>'+l.n;new maplibregl.Marker({element:el,anchor:l.big?'center':'left'}).setLngLat([l.c[1],l.c[0]]).addTo(gl)});
   gl.on('error',e=>console.error('3D',e.error&&e.error.message));
   gl.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
