@@ -32,13 +32,7 @@ L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZo
  if(!L.maplibreGL)await ld('script','https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js');
  if(!window.maplibregl||!L.maplibreGL||!window.OZ_RU)return;
  const dk=()=>document.body.classList.contains('oz-dark');
- map.createPane('ozrel');map.getPane('ozrel').style.zIndex=250;map.getPane('ozrel').style.pointerEvents='none';
- const rel=L.maplibreGL({pane:'ozrel',interactive:false,style:{version:8,sources:{...OZ_RU.sources,rdem:OZ_RU.dem,...OZ_RU.esri},layers:OZ_RU.relief(dk())}}).addTo(map);
- const rg=rel.getMaplibreMap();rg.on('styleimagemissing',e=>{if(e.id==='oz-tree')OZ_RU.addTrees(rg,dk())});
- new MutationObserver(()=>OZ_RU.restyle(rg,dk())).observe(document.body,{attributes:true,attributeFilter:['class']});
- const st=document.createElement('style');st.textContent='body:not(.oz-relief) .leaflet-ozrel-pane{display:none}body.oz-relief .oz-img,body.oz-relief .oz-hs{visibility:hidden}.oz-modebtn{position:absolute;right:16px;top:196px;z-index:820;background:var(--pn,#fff);color:var(--pni,#222);border:1px solid var(--ln,#ddd);border-radius:10px;padding:8px 14px;font:700 13px "Segoe UI",system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}';document.head.appendChild(st);
- const mb=document.createElement('button');mb.className='oz-modebtn';mb.type='button';map.getContainer().parentNode.appendChild(mb);
- const sync=()=>{mb.textContent=OZ_RU.mode()==='relief'?'🛰 Спутник':'🎨 Рельеф'};mb.onclick=()=>OZ_RU.setMode(OZ_RU.mode()==='relief'?'sat':'relief');window.addEventListener('ozmode',sync);OZ_RU.setMode(OZ_RU.mode());sync();
+ // 2D: всегда спутник, графический рельеф только в 3D
  map.createPane('ozru');map.getPane('ozru').style.zIndex=450;map.getPane('ozru').style.pointerEvents='none';
  L.maplibreGL({pane:'ozru',interactive:false,style:{version:8,glyphs:OZ_RU.glyphs,sources:OZ_RU.sources,layers:OZ_RU.layers}}).addTo(map)})();
 const setTheme=t=>{document.body.classList.toggle('oz-dark',t==='dark');document.body.classList.toggle('oz-light',t!=='dark');try{localStorage.setItem('oz-theme',t)}catch(e){}};
