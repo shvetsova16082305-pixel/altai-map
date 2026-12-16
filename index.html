@@ -2169,8 +2169,9 @@ window.OZ_SAT={cards:points.filter(p=>projMarkers[p.n]).map(p=>({m:projMarkers[p
  sectors:[{n:'Республика Алтай',c:[51.0,86.6],at:[50.9,86.3],match:p=>/Республика Алтай/.test(p.r)},{n:'Алтайский край',c:[52.5,83.5],at:[52.6,83.2],match:p=>/Алтайский край/.test(p.r)},{n:'Шерегеш',c:[52.94,87.96],at:[52.6,88.3],z:13,match:p=>/Шерегеш|Кемеров/.test(p.r)}],
  flights:[{n:'Москва, СПб',t:'4 ч 30 мин',from:[52.55,83.3]},{n:"Новосибирск",t:"1 ч",from:[52.85,84.0]}],
  points:async()=>{let pub={};try{pub=await (await fetch(FB+'pub/objects.json')).json()||{}}catch(e){}
-   return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price,r:p.r}))}};
+   return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price,r:p.r,n:p.n}))}};
 </script>
 <script src="oazis-sat.js?v=3"></script>
+<script src="oazis-3d.js?v=1"></script>
 </body>
 </html>
