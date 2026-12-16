@@ -2170,7 +2170,8 @@ window.OZ_SAT={openCard:sid=>{const p=points.find(x=>x.sid===sid);if(p){map.setV
  points:async()=>{let pub={};try{pub=await (await fetch(FB+'pub/objects.json')).json()||{}}catch(e){}
    return points.filter(p=>(p.t==='project'||p.t==='hotel')&&p.sid).map(p=>({lat:p.lat,lon:p.lon,sid:p.sid,price:(pub[p.sid]||{}).price,r:p.r,n:p.n}))}};
 </script>
-<script src="oazis-sat.js?v=5"></script>
-<script src="oazis-3d.js?v=6"></script>
+<script src="oazis-ru.js?v=1"></script>
+<script src="oazis-sat.js?v=6"></script>
+<script src="oazis-3d.js?v=7"></script>
 </body>
 </html>
