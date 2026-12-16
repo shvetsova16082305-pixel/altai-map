@@ -28,8 +28,8 @@ const img=L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,c
 const hs=L.tileLayer(E+'Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,className:'oz-hs'}).addTo(map);
 L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',className:'oz-ref',opacity:.85}).addTo(map);
 (async()=>{const ld=(t,u)=>new Promise(r=>{const e=document.createElement(t);if(t=='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=r;e.onerror=r;document.head.appendChild(e)});
- if(!window.maplibregl){await ld('link','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css');await ld('script','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js')}
- if(!L.maplibreGL)await ld('script','https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js');
+ if(!window.maplibregl){await ld('link','https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css');await ld('script','https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js')}
+ if(!L.maplibreGL)await ld('script','https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js');
  if(!window.maplibregl||!L.maplibreGL||!window.OZ_RU)return;
  map.createPane('ozru');map.getPane('ozru').style.zIndex=450;map.getPane('ozru').style.pointerEvents='none';
  L.maplibreGL({pane:'ozru',interactive:false,style:{version:8,glyphs:OZ_RU.glyphs,sources:OZ_RU.sources,layers:OZ_RU.layers}}).addTo(map)})();
