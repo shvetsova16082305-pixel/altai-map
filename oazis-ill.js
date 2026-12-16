@@ -18,7 +18,9 @@ const css=document.createElement('style');css.textContent=`
 #ozill .tip .lst{max-height:150px;overflow:auto;font:13px "Segoe UI",system-ui}
 #ozill .tip .lst a{text-decoration:none;margin:3px 0}
 .oz-illbtn{position:absolute;z-index:1450;right:16px;top:16px;background:rgba(250,247,241,.95);color:#23302b;border:1px solid #d9d2c2;border-radius:10px;padding:8px 14px;font:600 13px "Segoe UI",system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-.oz-illopen{top:242px}`;
+.oz-illopen{top:242px}
+body:has(#ozill:not(.off)) .oz3d-btn{z-index:1460!important;top:64px!important}
+#ozill{cursor:grab}#ozill.drag{cursor:grabbing}`;
 document.head.appendChild(css);
 const wrap=map.getContainer().parentNode;
 const box=document.createElement('div');box.id='ozill';box.innerHTML='<div class="st"><img alt=""></div>';wrap.appendChild(box);
@@ -32,9 +34,12 @@ const R=I.ref,ax=I.ax,ay=I.ay;
 const aff=(la,lo)=>[ax[0]*lo+ax[1]*la+ax[2],ay[0]*lo+ay[1]*la+ay[2]];
 const res=R.map(r=>{const a=aff(r[0],r[1]);return[r[2]-a[0],r[3]-a[1]]});
 const proj=(la,lo)=>{const a=aff(la,lo);let w=0,dx=0,dy=0;R.forEach((r,i)=>{const d=Math.hypot(r[0]-la,r[1]-lo)+.05,k=1/(d*d);w+=k;dx+=k*res[i][0];dy+=k*res[i][1]});return[a[0]+dx/w,a[1]+dy/w]};
-let sc=1;const fit=()=>{const W=box.clientWidth,H=box.clientHeight;sc=Math.max(W/I.w,H/I.h);st.style.width=I.w+'px';st.style.height=I.h+'px';st.style.transform=`scale(${sc}) translate(${-I.w/2}px,${-I.h/2}px)`;
+let sc=1,uz=1,px=0,py=0;const fit=()=>{const W=box.clientWidth,H=box.clientHeight;const s0=Math.max(W/I.w,H/I.h);sc=s0*uz;const mx=Math.max(0,(I.w*sc-W)/2),my=Math.max(0,(I.h*sc-H)/2);px=Math.max(-mx,Math.min(mx,px));py=Math.max(-my,Math.min(my,py));st.style.left=`calc(50% + ${px}px)`;st.style.top=`calc(50% + ${py}px)`;st.style.width=I.w+'px';st.style.height=I.h+'px';st.style.transform=`scale(${sc}) translate(${-I.w/2}px,${-I.h/2}px)`;
  st.querySelectorAll('.pin').forEach(p=>{p.style.transform=`scale(${1/sc})`});};
 window.addEventListener('resize',fit);
+box.addEventListener('wheel',e=>{e.preventDefault();uz=Math.max(1,Math.min(3,uz*(e.deltaY<0?1.15:1/1.15)));fit()},{passive:false});
+let dr=null;box.addEventListener('pointerdown',e=>{if(e.target.closest('.pin,.tip,button'))return;dr=[e.clientX-px,e.clientY-py];box.classList.add('drag')});
+window.addEventListener('pointermove',e=>{if(!dr)return;px=e.clientX-dr[0];py=e.clientY-dr[1];fit()});window.addEventListener('pointerup',()=>{dr=null;box.classList.remove('drag')});
 const hide=()=>{box.classList.add('off');tip.remove()},show=()=>{box.classList.remove('off');fit()};
 b1.onclick=hide;b2.onclick=show;
 const tip=document.createElement('div');tip.className='tip';
