@@ -39,3 +39,11 @@ R.restyle=(m,d)=>{if(!m||!m.getLayer('r-cr'))return;R.addTrees(m,d);R.relief(d).
 R.mode=()=>{try{return localStorage.getItem('oz-mode')||'relief'}catch(e){return 'relief'}};
 R.setMode=v=>{try{localStorage.setItem('oz-mode',v)}catch(e){};document.body.classList.toggle('oz-relief',v==='relief');window.dispatchEvent(new Event('ozmode'))};
 })();
+
+// Основные дороги: выделенные линии, общий выключатель для 2D и 3D
+(function(){const R=window.OZ_RU,cl=['motorway','trunk','primary'],w=k=>['interpolate',['linear'],['zoom'],6,1.2*k,9,2.4*k,12,4.5*k,16,10*k],f=['in',['get','class'],['literal',cl]];
+const L0={type:'line',source:'omt','source-layer':'transportation',filter:f,layout:{'line-cap':'round','line-join':'round'}};
+R.roads=[{...L0,id:'oz-road-case',paint:{'line-color':'#5a2d00','line-width':w(1.6),'line-opacity':.75}},{...L0,id:'oz-road',paint:{'line-color':['match',['get','class'],['motorway','trunk'],'#ffb000','#ffe066'],'line-width':w(1)}}];
+R.roadsOn=()=>{try{return localStorage.getItem('oz-roads')!=='0'}catch(e){return true}};
+R.setRoads=v=>{try{localStorage.setItem('oz-roads',v?'1':'0')}catch(e){};window.dispatchEvent(new Event('ozroads'))};
+R.applyRoads=m=>{const v=R.roadsOn()?'visible':'none';['oz-road-case','oz-road','ru-road'].forEach(i=>m.getLayer(i)&&m.setLayoutProperty(i,'visibility',v))}})();

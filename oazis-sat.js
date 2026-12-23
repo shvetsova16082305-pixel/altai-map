@@ -18,6 +18,10 @@ const css=document.createElement('style');css.textContent=`
 .oz-time h5{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:0 0 6px}
 .oz-time div{display:flex;justify-content:space-between;gap:16px;padding:2px 0}.oz-time span{opacity:.8}
 .oz-legend{display:none!important}
+.oz-roadbtn{position:absolute;right:16px;top:196px;z-index:820;background:var(--pn,#fff);color:var(--pni,#222);border:1px solid var(--ln,#ddd);border-radius:10px;padding:8px 14px;font:700 13px "Segoe UI",system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.oz-roadbtn.on{border-color:#ffb000;box-shadow:inset 0 -3px 0 #ffb000,0 4px 14px rgba(0,0,0,.2)}
+.header-center.has-mk::before,.header-center.has-mk select{display:none!important}
+.oz-mk{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.oz-mk a{font:600 15px "Segoe UI",system-ui;color:var(--hdi,#222);text-decoration:none;padding:7px 12px;border-radius:9px;white-space:nowrap}.oz-mk a:hover{background:var(--pill,#eee)}.oz-mk a.on{background:var(--teal,#2f8f8a);color:#fff}
 body.oz-sat .layers-wrap{top:64px!important}
 @media(max-width:800px){.oz-time{display:none}.oz-chips{max-width:calc(100% - 80px)}}`;
 document.head.appendChild(css);document.body.classList.add('oz-sat');
@@ -26,7 +30,7 @@ map.eachLayer(l=>{if(l instanceof L.TileLayer)map.removeLayer(l)});
 const E='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const img=L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,className:'oz-img',attribution:'Imagery © Esri, Maxar · Relief © Esri'}).addTo(map);
 const hs=L.tileLayer(E+'Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,className:'oz-hs'}).addTo(map);
-L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',className:'oz-ref',opacity:.85}).addTo(map);
+const refT=L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',className:'oz-ref',opacity:.85});
 (async()=>{const ld=(t,u)=>new Promise(r=>{const e=document.createElement(t);if(t=='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=r;e.onerror=r;document.head.appendChild(e)});
  if(!window.maplibregl){await ld('link','https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css');await ld('script','https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js')}
  if(!L.maplibreGL)await ld('script','https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js');
@@ -34,7 +38,17 @@ L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZo
  const dk=()=>document.body.classList.contains('oz-dark');
  // 2D: всегда спутник, графический рельеф только в 3D
  map.createPane('ozru');map.getPane('ozru').style.zIndex=450;map.getPane('ozru').style.pointerEvents='none';
- L.maplibreGL({pane:'ozru',interactive:false,style:{version:8,glyphs:OZ_RU.glyphs,sources:OZ_RU.sources,layers:OZ_RU.layers}}).addTo(map)})();
+ const gll=L.maplibreGL({pane:'ozru',interactive:false,style:{version:8,glyphs:OZ_RU.glyphs,sources:OZ_RU.sources,layers:[...OZ_RU.roads,...OZ_RU.layers]}}).addTo(map);
+ const gm=gll.getMaplibreMap(),ap=()=>OZ_RU.applyRoads(gm);gm.on('load',ap);window.addEventListener('ozroads',()=>{if(gm.isStyleLoaded())ap();else gm.once('idle',ap)})})();
+// кнопка «Дороги»
+if(window.OZ_RU){const b=document.createElement('button');b.type='button';b.className='oz-roadbtn';const up=()=>{const on=OZ_RU.roadsOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🛣 Дороги: вкл':'🛣 Дороги: выкл';on?refT.addTo(map):refT.remove()};b.onclick=()=>OZ_RU.setRoads(!OZ_RU.roadsOn());window.addEventListener('ozroads',up);up();map.getContainer().parentNode.appendChild(b)}
+// рынки
+const MK=[['Сочи','sochi',[43.56,39.8],11],['Красная Поляна','sochi',[43.68,40.23],12],['Туапсе','sochi',[44.16,38.97],11],['Алтай','altai',[51.9,85.6],8],['Шерегеш','altai',[52.945,87.94],12]];
+const MU={sochi:'https://sochi-map.surge.sh/',altai:'https://altai-map.surge.sh/'};
+const hc=document.querySelector('.header-center');
+if(hc&&C.market){const nv=document.createElement('nav');nv.className='oz-mk';nv.setAttribute('aria-label','Рынки');MK.forEach(([n,r,c,z],i)=>{const a=document.createElement('a');a.textContent=n;a.href=MU[r]+'#m='+i;a.onclick=e=>{nv.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));if(r===C.market){e.preventDefault();map.flyTo(c,z,{duration:1.5})}};nv.appendChild(a)});hc.appendChild(nv);hc.classList.add('has-mk');
+ const hm=/^#m=(\d)$/.exec(location.hash),mi=hm?+hm[1]:MK.findIndex(m=>m[1]===C.market);if(MK[mi])nv.children[mi].classList.add('on');
+ if(hm&&MK[mi]&&MK[mi][1]===C.market)Promise.resolve(C.points()).then(()=>setTimeout(()=>map.setView(MK[mi][2],MK[mi][3]),900))}
 const setTheme=t=>{document.body.classList.toggle('oz-dark',t==='dark');document.body.classList.toggle('oz-light',t!=='dark');try{localStorage.setItem('oz-theme',t)}catch(e){}};
 setTheme((()=>{try{return localStorage.getItem('oz-theme')}catch(e){}})()||'light');
 const hr=document.querySelector('.header-right');
@@ -57,7 +71,7 @@ Promise.resolve(C.points()).then(pts=>{
  const mark=b=>chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
  S.filter(s=>s.items.length).forEach(s=>{
   const min=Math.min(...s.items.map(p=>money(p.price)).filter(Boolean));const pr=(!C.noPrice&&isFinite(min))?fmt(min):'';
-  const go=()=>{const b=L.latLngBounds(s.items.map(p=>[p.lat,p.lon]));map.flyToBounds(b.pad(.4),{maxZoom:s.z||13,duration:1.5})};
+  const go=()=>{C.onSector&&C.onSector(s.n);const b=L.latLngBounds(s.items.map(p=>[p.lat,p.lon]));map.flyToBounds(b.pad(.4),{maxZoom:s.z||13,duration:1.5})};
   L.marker(s.at||s.c,{zIndexOffset:9500,icon:L.divIcon({className:'',html:`<div class="oz-sec"><i></i><div>${s.n}${pr?'<small>'+pr+'</small>':''}</div></div>`,iconSize:null,iconAnchor:[10,14]})}).on('click',go).addTo(secL);
   const b=document.createElement('button');b.innerHTML=`<i></i>${s.n}<b>${s.items.length}</b>`;b.onclick=()=>{go();mark(b)};chips.appendChild(b)});
  const upd=()=>{const z=map.getZoom();z<=(C.secMaxZoom||10)?map.addLayer(secL):map.removeLayer(secL);z<=(C.flMaxZoom||9)?map.addLayer(fl):map.removeLayer(fl)};map.on('zoomend',upd);upd();
