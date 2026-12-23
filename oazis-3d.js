@@ -24,10 +24,10 @@ const dark=()=>!!document.querySelector('.oz-dark');
 const RP=()=>dark()?['interpolate',['linear'],['elevation'],-10,'#173a3f',0,'#1f2e24',500,'#283d2b',900,'#2e4a2f',1300,'#2d422f',1800,'#565e5b',2500,'#9aa0a0',3200,'#e6eaea']
  :['interpolate',['linear'],['elevation'],-10,'#9fcfd3',0,'#efe9d8',300,'#e6dec6',550,'#cfd4a9',800,'#93aa69',1200,'#5f7f46',1700,'#8c8c80',2300,'#cac8bf',3000,'#f8f8f6'];
 const RIDS=OZ_RU.relief(0).map(l=>l.id);
-const applyMode=()=>{if(!gl||!gl.getLayer('r-cr'))return;const r=OZ_RU.mode()==='relief';RIDS.forEach(id=>gl.setLayoutProperty(id,'visibility',r?'visible':'none'));['sat','hs','roads'].forEach(id=>gl.setLayoutProperty(id,'visibility',r?'none':'visible'));OZ_RU.restyle(gl,dark());
- const b=box.querySelector('[data-a=m]');if(b)b.textContent=r?'🛰 Спутник':'🎨 Рельеф'};
+const applyMode=()=>{if(!gl||!gl.getLayer('r-cr'))return;const r=OZ_RU.mode()==='relief';RIDS.forEach(id=>gl.setLayoutProperty(id,'visibility',r?'visible':'none'));['sat','hs'].forEach(id=>gl.setLayoutProperty(id,'visibility',r?'none':'visible'));OZ_RU.restyle(gl,dark());
+ const b=box.querySelector('[data-a=m]');if(b)b.textContent=r?'🛰 Спутник':'🌿 Зелёная карта'};
 window.addEventListener('ozmode',applyMode);
-const applyRd=()=>{const on=OZ_RU.roadsOn();box.querySelector('[data-a=d]').classList.toggle('on',on);if(!gl||!gl.getLayer('oz-road'))return;OZ_RU.applyRoads(gl);gl.setLayoutProperty('roads','visibility',on&&OZ_RU.mode()!=='relief'?'visible':'none')};
+const applyRd=()=>{const on=OZ_RU.roadsOn();box.querySelector('[data-a=d]').classList.toggle('on',on);if(!gl||!gl.getLayer('oz-road'))return;OZ_RU.applyRoads(gl)};
 window.addEventListener('ozroads',applyRd);window.addEventListener('ozmode',applyRd);
 new MutationObserver(applyMode).observe(document.body,{attributes:true});
 let gl=null,rot=true,raf=null,last=0;
@@ -40,11 +40,10 @@ async function open3d(){
   gl=new maplibregl.Map({container:'oz3dm',center:[c.lng,c.lat],zoom:z,pitch:55,bearing:-20,maxPitch:80,attributionControl:{compact:true},
    style:{version:8,glyphs:window.OZ_RU?OZ_RU.glyphs:undefined,sources:{
     sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar'},
-    roads:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
     ...(window.OZ_RU?OZ_RU.sources:{}),
     dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain: Mapzen/AWS'},
     rdem:OZ_RU.dem,...OZ_RU.esri,dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14}},
-    layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.05,'raster-contrast':0.12,'raster-brightness-max':1}},{id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.25,'hillshade-shadow-color':'#14211b','hillshade-highlight-color':'#ffffff','hillshade-illumination-anchor':'map'}},...OZ_RU.relief(dark()),{id:'roads',type:'raster',source:'roads',paint:{'raster-opacity':0.95}},...OZ_RU.roads,...(window.OZ_RU?OZ_RU.layers:[])],
+    layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.05,'raster-contrast':0.12,'raster-brightness-max':1}},{id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.25,'hillshade-shadow-color':'#14211b','hillshade-highlight-color':'#ffffff','hillshade-illumination-anchor':'map'}},...OZ_RU.relief(dark()),...OZ_RU.roads,...(window.OZ_RU?OZ_RU.layers:[])],
     terrain:{source:'dem',exaggeration:1.4},sky:{}}});
   if(C.zones){const fc={type:'FeatureCollection',features:C.zones.map(z=>({type:'Feature',properties:{c:z.color},geometry:{type:'Polygon',coordinates:[[...z.poly,z.poly[0]]]}}))};
    gl.on('load',()=>{gl.addSource('zones',{type:'geojson',data:fc});gl.addLayer({id:'zf',type:'fill',source:'zones',paint:{'fill-color':['get','c'],'fill-opacity':.4}});gl.addLayer({id:'zl',type:'line',source:'zones',paint:{'line-color':['get','c'],'line-width':2}})});

@@ -23,25 +23,23 @@ const css=document.createElement('style');css.textContent=`
 .header-center.has-mk::before,.header-center.has-mk select{display:none!important}
 .oz-mk{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.oz-mk a{font:600 15px "Segoe UI",system-ui;color:var(--hdi,#222);text-decoration:none;padding:7px 12px;border-radius:9px;white-space:nowrap}.oz-mk a:hover{background:var(--pill,#eee)}.oz-mk a.on{background:var(--teal,#2f8f8a);color:#fff}
 body.oz-sat .layers-wrap{top:64px!important}
+body.oz-dark .bottom-bar{background:#1b2a23!important}body.oz-dark .bottom-bar .bb-name,body.oz-dark .bottom-bar .bb-group{color:#eef0ea!important}body.oz-dark .bottom-bar .bb-group{background:#2f4338!important}body.oz-dark .bottom-bar .bb-item:hover,body.oz-dark .bottom-bar .bb-item.active{background:#26392f!important}body.oz-dark .bb-arrow{background:#1b2a23!important;color:#eef0ea!important}
 @media(max-width:800px){.oz-time{display:none}.oz-chips{max-width:calc(100% - 80px)}}`;
 document.head.appendChild(css);document.body.classList.add('oz-sat');
 // подложка: две темы (светлая «Камень и бирюза», тёмная «Ночной лес»)
 map.eachLayer(l=>{if(l instanceof L.TileLayer)map.removeLayer(l)});
-const E='https://server.arcgisonline.com/ArcGIS/rest/services/';
-const img=L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,className:'oz-img',attribution:'Imagery © Esri, Maxar · Relief © Esri'}).addTo(map);
-const hs=L.tileLayer(E+'Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,className:'oz-hs'}).addTo(map);
-const refT=L.tileLayer(E+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',className:'oz-ref',opacity:.85});
 (async()=>{const ld=(t,u)=>new Promise(r=>{const e=document.createElement(t);if(t=='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=r;e.onerror=r;document.head.appendChild(e)});
  if(!window.maplibregl){await ld('link','https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css');await ld('script','https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js')}
  if(!L.maplibreGL)await ld('script','https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js');
- if(!window.maplibregl||!L.maplibreGL||!window.OZ_RU)return;
+ const fb=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ if(!window.maplibregl||!L.maplibreGL||!window.OZ_RU){fb();return}
  const dk=()=>document.body.classList.contains('oz-dark');
- // 2D: всегда спутник, графический рельеф только в 3D
- map.createPane('ozru');map.getPane('ozru').style.zIndex=450;map.getPane('ozru').style.pointerEvents='none';
- const gll=L.maplibreGL({pane:'ozru',interactive:false,style:{version:8,glyphs:OZ_RU.glyphs,sources:OZ_RU.sources,layers:[...OZ_RU.roads,...OZ_RU.layers]}}).addTo(map);
- const gm=gll.getMaplibreMap(),ap=()=>OZ_RU.applyRoads(gm);gm.on('load',ap);window.addEventListener('ozroads',()=>{if(gm.isStyleLoaded())ap();else gm.once('idle',ap)})})();
+ // 2D: зелёная карта-рельеф с русскими подписями (без спутника)
+ map.createPane('ozru');map.getPane('ozru').style.zIndex=150;map.getPane('ozru').style.pointerEvents='none';
+ let gll;try{gll=L.maplibreGL({pane:'ozru',interactive:false,attribution:'Рельеф: Mapzen/AWS',style:{version:8,glyphs:OZ_RU.glyphs,sources:{...OZ_RU.sources,rdem:OZ_RU.dem},layers:[...OZ_RU.relief(dk()),...OZ_RU.roads,...OZ_RU.lab(dk())]}}).addTo(map)}catch(e){fb();return}
+ const gm=window.OZ_GM=gll.getMaplibreMap(),ap=()=>OZ_RU.applyRoads(gm);gm.on('load',ap);let was=dk();new MutationObserver(()=>{if(was!==dk()){was=dk();OZ_RU.restyle(gm,was)}}).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('ozroads',()=>{if(gm.isStyleLoaded())ap();else gm.once('idle',ap)})})();
 // кнопка «Дороги»
-if(window.OZ_RU){const b=document.createElement('button');b.type='button';b.className='oz-roadbtn';const up=()=>{const on=OZ_RU.roadsOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🛣 Дороги: вкл':'🛣 Дороги: выкл';on?refT.addTo(map):refT.remove()};b.onclick=()=>OZ_RU.setRoads(!OZ_RU.roadsOn());window.addEventListener('ozroads',up);up();map.getContainer().parentNode.appendChild(b)}
+if(window.OZ_RU){const b=document.createElement('button');b.type='button';b.className='oz-roadbtn';const up=()=>{const on=OZ_RU.roadsOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🛣 Дороги: вкл':'🛣 Дороги: выкл';};b.onclick=()=>OZ_RU.setRoads(!OZ_RU.roadsOn());window.addEventListener('ozroads',up);up();map.getContainer().parentNode.appendChild(b)}
 // рынки
 const MK=[['Сочи','sochi',[43.56,39.8],11],['Красная Поляна','sochi',[43.68,40.23],12],['Туапсе','sochi',[44.16,38.97],11],['Алтай','altai',[51.9,85.6],8],['Шерегеш','altai',[52.945,87.94],12]];
 const MU={sochi:'https://sochi-map.surge.sh/',altai:'https://altai-map.surge.sh/'};
@@ -83,4 +81,4 @@ Promise.resolve(C.points()).then(pts=>{
  const st=document.createElement('style');st.textContent='.oz-zone{background:none;border:0;color:#fff;font:700 13px "Segoe UI",system-ui;letter-spacing:.06em;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;text-align:center}';document.head.appendChild(st);
  const g=L.layerGroup();C.zones.forEach(z=>{const ll=z.poly.map(p=>[p[1],p[0]]);const pg=L.polygon(ll,{color:z.color,weight:2,fillColor:z.color,fillOpacity:.38});g.addLayer(pg);
   g.addLayer(L.marker(pg.getBounds().getCenter(),{interactive:false,icon:L.divIcon({className:'oz-zone',html:z.n.toUpperCase(),iconSize:[110,18],iconAnchor:[55,9]})}))});
- const upd=()=>{const on=map.getZoom()>=11;on?g.addTo(map):g.remove();if(window.__sherPg)__sherPg.setStyle({fillOpacity:on?0:.6,opacity:on?.0:1})};map.on('zoomend',upd);upd()})();
+ const upd=()=>{const on=map.getZoom()>=11;on?g.addTo(map):g.remove();if(window.__sherPg)__sherPg.setStyle({fillOpacity:on?0:.3,opacity:on?.0:1})};map.on('zoomend',upd);upd()})();
