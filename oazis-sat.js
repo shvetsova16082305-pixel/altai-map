@@ -24,6 +24,8 @@ const css=document.createElement('style');css.textContent=`
 .oz-mk{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.oz-mk a{font:600 15px "Segoe UI",system-ui;color:var(--hdi,#222);text-decoration:none;padding:7px 12px;border-radius:9px;white-space:nowrap}.oz-mk a:hover{background:var(--pill,#eee)}.oz-mk a.on{background:var(--teal,#2f8f8a);color:#fff}
 body.oz-sat .layers-wrap{top:64px!important}
 body.oz-dark .bottom-bar{background:#1b2a23!important}body.oz-dark .bottom-bar .bb-name,body.oz-dark .bottom-bar .bb-group{color:#eef0ea!important}body.oz-dark .bottom-bar .bb-group{background:#2f4338!important}body.oz-dark .bottom-bar .bb-item:hover,body.oz-dark .bottom-bar .bb-item.active{background:#26392f!important}body.oz-dark .bb-arrow{background:#1b2a23!important;color:#eef0ea!important}
+@media(max-width:1250px){.header{flex-wrap:wrap!important;height:auto!important}.header-center.has-mk{display:flex!important;order:3;width:100%;min-width:0;border-left:0!important;padding-left:0!important}.oz-mk a{font-size:14px;padding:6px 10px}}
+@media(max-width:480px){.oz-mk{gap:2px}.oz-mk a{font-size:12px;padding:7px 5px}}
 @media(max-width:800px){.oz-time{display:none}.oz-chips{max-width:calc(100% - 80px)}}`;
 document.head.appendChild(css);document.body.classList.add('oz-sat');
 // подложка: две темы (светлая «Камень и бирюза», тёмная «Ночной лес»)
