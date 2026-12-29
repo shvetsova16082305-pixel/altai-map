@@ -25,9 +25,12 @@ const css=document.createElement('style');css.textContent=`
 body.oz-sat .layers-wrap{top:64px!important}
 body.oz-dark .bottom-bar{background:#1b2a23!important}body.oz-dark .bottom-bar .bb-name,body.oz-dark .bottom-bar .bb-group{color:#eef0ea!important}body.oz-dark .bottom-bar .bb-group{background:#2f4338!important}body.oz-dark .bottom-bar .bb-item:hover,body.oz-dark .bottom-bar .bb-item.active{background:#26392f!important}body.oz-dark .bb-arrow{background:#1b2a23!important;color:#eef0ea!important}
 @media(max-width:1250px){.header{flex-wrap:wrap!important;height:auto!important}.header-center.has-mk{display:flex!important;order:3;width:100%;min-width:0;border-left:0!important;padding-left:0!important}.oz-mk a{font-size:14px;padding:6px 10px}}
+.leaflet-control-attribution{cursor:pointer;border-radius:12px 0 0 0}.leaflet-control-attribution:not(.oz-open){font-size:0!important;padding:0 6px!important;opacity:.55}.leaflet-control-attribution:not(.oz-open) *{display:none!important}.leaflet-control-attribution:not(.oz-open)::before{content:"ⓘ";font:13px/18px system-ui}
 @media(max-width:480px){.oz-mk{gap:2px}.oz-mk a{font-size:12px;padding:7px 5px}}
 @media(max-width:800px){.oz-time{display:none}.oz-chips{max-width:calc(100% - 80px)}}`;
 document.head.appendChild(css);document.body.classList.add('oz-sat');
+// источники карты (их требует лицензия OpenStreetMap) свёрнуты в значок ⓘ, открываются по нажатию
+if(map.attributionControl){map.attributionControl.setPrefix(false);const ac=map.attributionControl.getContainer();ac.title='Источники карты';ac.addEventListener('click',e=>{if(!e.target.closest('a'))ac.classList.toggle('oz-open')})}
 // подложка: две темы (светлая «Камень и бирюза», тёмная «Ночной лес»)
 map.eachLayer(l=>{if(l instanceof L.TileLayer)map.removeLayer(l)});
 (async()=>{const ld=(t,u)=>new Promise(r=>{const e=document.createElement(t);if(t=='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=r;e.onerror=r;document.head.appendChild(e)});
