@@ -265,6 +265,7 @@ select{width:100%;padding:8px 9px;border:1px solid #ccdadd;border-radius:9px;bac
 (function(){
   /* внутри сайта altai-objects пароль уже введён — второй не спрашиваем */
   var inObjects=window.top!==window&&/^https:\/\/altai-objects\.surge\.sh/.test(document.referrer||'');
+  if(/^https:\/\/(sochi|altai)-(objects|map)\.surge\.sh(\/|$)/.test(document.referrer||''))sessionStorage.setItem('altai_auth','1');
   if(inObjects||sessionStorage.getItem('altai_auth')==='1'){document.getElementById('loginScreen').style.display='none'}
   function tryLogin(){
     if(document.getElementById('loginPass').value==='1234'){
